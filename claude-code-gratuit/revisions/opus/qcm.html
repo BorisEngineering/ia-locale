@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCM stats — Chapitres 1 et 2</title>
+<style>
+  :root { --bg:#f4f6f9; --card:#fff; --fg:#1d232b; --muted:#5d6774; --line:#d7dde5;
+          --accent:#1f5fa8; --accbg:#eaf1fa; --ok:#237a3a; --okbg:#e7f5ea; --ko:#b3261e; --kobg:#fbeaea; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14181d; --card:#1d232b; --fg:#e6e9ee; --muted:#9aa5b3; --line:#323a45;
+            --accent:#7fb0ec; --accbg:#22324a; --ok:#6fcf86; --okbg:#1c3324; --ko:#f08a82; --kobg:#3a2020; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:16px/1.5 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+         padding: 24px max(16px, env(safe-area-inset-left)) 40px; }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 16px; font-size: .95rem; }
+  .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+  .meta { display:flex; justify-content:space-between; color:var(--muted); font-size:.9rem; margin-bottom:12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .tag { display:inline-block; font-size:.78rem; font-weight:600; color:var(--accent); background:var(--accbg);
+         border-radius:99px; padding:2px 10px; margin-bottom:8px; }
+  .q { font-size: 1.08rem; font-weight: 600; margin: 0 0 14px; }
+  .q table { border-collapse: collapse; margin: 8px 0 0; font-weight: 400; font-size: .95rem; }
+  .q td, .q th { border: 1px solid var(--line); padding: 3px 10px; text-align: center; }
+  .q th { background: var(--accbg); }
+  .opts { display: grid; gap: 8px; }
+  .opt { text-align: left; font: inherit; color: inherit; background: var(--card); cursor: pointer;
+         border: 1.5px solid var(--line); border-radius: 9px; padding: 10px 14px; display:flex; gap:10px; align-items:flex-start; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accbg); }
+  .opt:disabled { cursor: default; }
+  .opt .l { font-weight: 700; color: var(--muted); min-width: 1.2em; }
+  .opt.good { border-color: var(--ok); background: var(--okbg); }
+  .opt.bad { border-color: var(--ko); background: var(--kobg); }
+  .fb { margin-top: 14px; border-radius: 9px; padding: 12px 14px; }
+  .fb.good { background: var(--okbg); border-left: 4px solid var(--ok); }
+  .fb.bad { background: var(--kobg); border-left: 4px solid var(--ko); }
+  .fb b.t { display:block; margin-bottom: 2px; }
+  .fb.good b.t { color: var(--ok); } .fb.bad b.t { color: var(--ko); }
+  .actions { margin-top: 16px; display:flex; justify-content:flex-end; gap: 8px; flex-wrap: wrap; }
+  .btn { font: inherit; font-weight: 600; border: 0; border-radius: 9px; padding: 10px 18px; cursor: pointer;
+         background: var(--accent); color: var(--card); }
+  .btn.sec { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+  .score { font-size: 2.6rem; font-weight: 800; color: var(--accent); margin: 4px 0; }
+  .recap { margin-top: 16px; padding-left: 20px; }
+  .recap li { margin-bottom: 10px; }
+  .recap .ex { color: var(--muted); font-size: .92rem; }
+  sub, sup { font-size: .72em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>QCM — Statistique descriptive (chapitres 1 et 2)</h1>
+  <p class="sub">15 questions. Clique sur une réponse : la correction s'affiche tout de suite.</p>
+  <div id="app"></div>
+</main>
+
+<script>
+const Q = [
+  { ch: "Ch. 1 · Types de variables",
+    q: "Dans un questionnaire, on demande « Êtes-vous : pas du tout, peu, assez ou très satisfait ? ». Quel est le type de cette variable ?",
+    o: ["Qualitative ordinale", "Qualitative nominale", "Quantitative discrète", "Quantitative continue"], a: 0,
+    e: "Additionner « peu » et « assez » n'a pas de sens, donc c'est qualitatif. Mais il y a un ordre clair et consensuel (pas du tout < peu < assez < très) : elle est <b>ordinale</b>, comme l'humeur dans le cours." },
+  { ch: "Ch. 1 · Types de variables",
+    q: "Le code postal (21000, 75005…) d'une personne est une variable :",
+    o: ["Quantitative discrète, car ce sont des nombres entiers", "Qualitative nominale", "Qualitative ordinale", "Quantitative continue"], a: 1,
+    e: "Ce sont des chiffres, mais <b>additionner</b> deux codes postaux n'a aucun sens : la variable est qualitative (comme le n° de téléphone ou de sécurité sociale dans le cours). Et il n'y a pas d'ordre qui ait du sens : elle est nominale." },
+  { ch: "Ch. 1 · Indicateurs",
+    q: "On relève la couleur des yeux de 30 étudiants. Quel indicateur a un sens ?",
+    o: ["La moyenne", "La médiane", "L'écart type", "La proportion d'étudiants aux yeux bleus"], a: 3,
+    e: "La couleur des yeux est qualitative <b>nominale</b> : on ne peut calculer ni moyenne ni écart type (il faut une variable quantitative), ni médiane (il faut un ordre). Seule la proportion d'une modalité a un sens." },
+  { ch: "Ch. 1 · Fréquences cumulées",
+    q: "Nombre de séances de sport par semaine chez 20 personnes :<table><tr><th>Modalité</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>Effectif</th><td>5</td><td>8</td><td>4</td><td>3</td></tr></table>Quelle est la fréquence cumulée de la modalité 1 ?",
+    o: ["0,40", "0,65", "0,80", "13"], a: 1,
+    e: "Fréquences : f<sub>1</sub> = 5/20 = 0,25 et f<sub>2</sub> = 8/20 = 0,40. Fréquence cumulée = 0,25 + 0,40 = <b>0,65</b> : 65 % des personnes font au plus 1 séance. (0,40 est la fréquence simple ; 13 est l'effectif cumulé, pas une fréquence.)" },
+  { ch: "Ch. 1 · Moyenne",
+    q: "Avec le même tableau (0 séance : 5 ; 1 : 8 ; 2 : 4 ; 3 : 3 ; n = 20), quelle est la moyenne du nombre de séances ?",
+    o: ["1,5", "5", "1,25", "1"], a: 2,
+    e: "m(X) = (1/n) Σ n<sub>i</sub> x<sub>i</sub> = (5×0 + 8×1 + 4×2 + 3×3) / 20 = 25 / 20 = <b>1,25</b>. (1,5 est la moyenne des modalités 0, 1, 2, 3 sans tenir compte des effectifs : erreur classique.)" },
+  { ch: "Ch. 1 · Médiane",
+    q: "Huit notes, déjà rangées : 2 · 3 · 3 · 5 · 7 · 8 · 9 · 12. Quelle est la médiane ?",
+    o: ["5", "7", "6", "6,125"], a: 2,
+    e: "n = 8, donc (n+1)/2 = 4,5 n'est pas entier : on prend le milieu entre la 4<sup>e</sup> valeur (5) et la 5<sup>e</sup> (7), soit <b>6</b>. (6,125 est la moyenne, pas la médiane.)" },
+  { ch: "Ch. 1 · Médiane en classes",
+    q: "Pour une variable regroupée en classes, on a F(10) = 0,40 et F(20) = 0,80. La classe [10 ; 20[ est donc la première dont la fréquence cumulée dépasse 0,5. Que vaut la médiane (formule du formulaire) ?",
+    o: ["15", "12,5", "12", "17,5"], a: 1,
+    e: "Med ≈ a<sub>i</sub> + (a<sub>i+1</sub> − a<sub>i</sub>) / (F(a<sub>i+1</sub>) − F(a<sub>i</sub>)) × (0,5 − F(a<sub>i</sub>)) = 10 + 10 / 0,40 × 0,10 = 10 + 2,5 = <b>12,5</b>. (15 est juste le centre de la classe.)" },
+  { ch: "Ch. 1 · Écart type",
+    q: "Pour une variable X, on a calculé m(X) = 4 et m(X²) = 25. Que vaut l'écart type s(X) ?",
+    o: ["9", "21", "3", "√21 ≈ 4,58"], a: 2,
+    e: "Var(X) = m(X²) − m(X)² = 25 − 4² = 25 − 16 = 9, puis s(X) = √9 = <b>3</b>. (9 est la variance : ne pas oublier la racine. 21 vient de 25 − 4 : on a oublié de mettre la moyenne au carré.)" },
+  { ch: "Ch. 2 · Variables appariées",
+    q: "Lequel de ces couples de variables est <b>apparié</b> ?",
+    o: ["Le revenu des hommes dijonnais et le revenu des femmes dijonnaises",
+        "La note de stats et la note de psychologie du développement des étudiants de L1",
+        "La taille des élèves d'une école de Dijon et la taille des élèves d'une école de Lyon",
+        "Aucun des trois"], a: 1,
+    e: "Appariées = mesurées sur les <b>mêmes individus</b> (chaque étudiant a ses deux notes). Les hommes et les femmes, ou deux écoles différentes, ce sont des individus différents : impossible de former des couples de valeurs." },
+  { ch: "Ch. 2 · Interprétation",
+    q: "On trouve r(X ; Y) = −0,85 entre le nombre d'heures passées sur écran (X) et la durée de sommeil (Y). Que peut-on dire ?",
+    o: ["Il n'y a pas de lien, car r est négatif",
+        "Il y a un fort lien linéaire : le sommeil tend à diminuer quand le temps d'écran augmente",
+        "Il y a un fort lien : le sommeil tend à augmenter quand le temps d'écran augmente",
+        "Les écrans provoquent forcément le manque de sommeil"], a: 1,
+    e: "−0,85 &lt; −0,75 : lien linéaire <b>fort</b>. Le signe négatif indique que Y diminue quand X augmente. En revanche, un lien ne prouve pas une cause : on ne peut pas conclure « forcément » à partir de r." },
+  { ch: "Ch. 2 · Corrélation linéaire",
+    q: "On a Cov(X ; Y) = −12, s(X) = 4 et s(Y) = 5. Que vaut le coefficient de corrélation linéaire r(X ; Y) ?",
+    o: ["−0,6", "−3", "−2,4", "0,6"], a: 0,
+    e: "r = Cov(X ; Y) / (s(X) · s(Y)) = −12 / (4 × 5) = −12 / 20 = <b>−0,6</b>. Un r hors de [−1 ; 1] (comme −3 ou −2,4) signale toujours une erreur de calcul." },
+  { ch: "Ch. 2 · Spearman",
+    q: "Pour n = 5 individus, on a calculé les rangs et trouvé Σ (x'<sub>i</sub> − y'<sub>i</sub>)² = 4. Que vaut le coefficient de Spearman r<sub>s</sub> ?",
+    o: ["0,2", "0,96", "−0,2", "0,8"], a: 3,
+    e: "r<sub>s</sub> ≈ 1 − 6 × Σ(x'<sub>i</sub> − y'<sub>i</sub>)² / (n(n² − 1)) = 1 − 6 × 4 / (5 × 24) = 1 − 24/120 = 1 − 0,2 = <b>0,8</b> : fort lien croissant. (0,2 : on a oublié le « 1 − ».)" },
+  { ch: "Ch. 2 · Spearman",
+    q: "Âges observés : 38, 40, <b>53</b>, <b>53</b>, 55. Quels rangs attribue-t-on aux deux individus de 53 ans ?",
+    o: ["3 et 4", "3 tous les deux", "3,5 tous les deux", "4 tous les deux"], a: 2,
+    e: "Les deux 53 occupent les rangs 3 et 4. Pour ne pas choisir arbitrairement, on leur donne à tous les deux la moyenne : (3 + 4)/2 = <b>3,5</b>. L'individu suivant (55) reçoit ensuite le rang 5." },
+  { ch: "Ch. 2 · Régression",
+    q: "On a m(X) = 10, m(Y) = 20, Var(X) = 4 et Cov(X ; Y) = 6. Avec la droite D<sub>Y|X</sub>, quelle valeur de Y prévoit-on pour X = 12 ?",
+    o: ["23", "38", "21,5", "26"], a: 0,
+    e: "a = Cov / Var(X) = 6 / 4 = 1,5 ; b = m(Y) − a·m(X) = 20 − 1,5 × 10 = 5. Donc Y = 1,5X + 5 et pour X = 12 : 1,5 × 12 + 5 = <b>23</b>." },
+  { ch: "Ch. 2 · Régression",
+    q: "On connaît la note Y d'une personne et on veut estimer son âge X. Quelle est la pente de la droite à utiliser ?",
+    o: ["a = Cov(X ; Y) / Var(X)", "a' = Cov(X ; Y) / Var(Y)", "r(X ; Y), directement", "C'est la même droite que pour prédire Y à partir de X"], a: 1,
+    e: "Pour prédire X à partir de Y, on prend la droite D<sub>X|Y</sub> : X = a'Y + b' avec a' = Cov / Var(<b>Y</b>). Ce n'est <b>pas</b> la même droite que D<sub>Y|X</sub> : dans le cours, 80 ans → note ≈ 24, mais note 25 → âge ≈ 64 ans." },
+];
+
+const app = document.getElementById("app");
+let order, i, score, answers;
+
+function shuffle(a) { a = a.slice(); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; }
+
+function start() {
+  i = 0; score = 0; answers = [];
+  order = Q.map(q => shuffle(q.o.map((_, k) => k)));   // ordre des réponses mélangé à chaque essai
+  render();
+}
+
+function render() {
+  const q = Q[i], letters = "ABCD";
+  app.innerHTML = `
+    <div class="bar"><div style="width:${(i / Q.length) * 100}%"></div></div>
+    <div class="meta"><span>Question ${i + 1} / ${Q.length}</span><span>Score : ${score}</span></div>
+    <div class="card">
+      <span class="tag">${q.ch}</span>
+      <div class="q">${q.q}</div>
+      <div class="opts">${order[i].map((k, n) =>
+        `<button class="opt" data-k="${k}"><span class="l">${letters[n]}</span><span>${q.o[k]}</span></button>`).join("")}</div>
+      <div id="fb"></div>
+      <div class="actions" id="act"></div>
+    </div>`;
+  app.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => choose(+b.dataset.k)));
+}
+
+function choose(k) {
+  const q = Q[i], ok = k === q.a;
+  if (ok) score++;
+  answers.push({ k, ok });
+  app.querySelectorAll(".opt").forEach(b => {
+    b.disabled = true;
+    const bk = +b.dataset.k;
+    if (bk === q.a) b.classList.add("good");
+    else if (bk === k) b.classList.add("bad");
+  });
+  document.getElementById("fb").innerHTML =
+    `<div class="fb ${ok ? "good" : "bad"}"><b class="t">${ok ? "✓ Juste !" : "✗ Faux. La bonne réponse est : " + q.o[q.a]}</b>${q.e}</div>`;
+  app.querySelector(".meta span:last-child").textContent = "Score : " + score;
+  const last = i === Q.length - 1;
+  const btn = document.createElement("button");
+  btn.className = "btn"; btn.textContent = last ? "Voir mon score" : "Question suivante →";
+  btn.addEventListener("click", () => { if (last) end(); else { i++; render(); window.scrollTo(0, 0); } });
+  document.getElementById("act").appendChild(btn);
+  btn.focus({ preventScroll: true });
+}
+
+function end() {
+  const pct = score / Q.length;
+  const msg = pct === 1 ? "Parfait, tu es prêt·e pour mercredi !"
+            : pct >= 0.8 ? "Très bien ! Relis juste les questions ratées."
+            : pct >= 0.5 ? "C'est en bonne voie. Revois la fiche sur les points ratés, puis recommence."
+            : "Pas de panique : relis la fiche section par section, puis refais le QCM.";
+  const wrong = Q.map((q, n) => ({ q, n, a: answers[n] })).filter(x => !x.a.ok);
+  app.innerHTML = `
+    <div class="bar"><div style="width:100%"></div></div>
+    <div class="card">
+      <span class="tag">Résultat</span>
+      <div class="score">${score} / ${Q.length}</div>
+      <p>${msg}</p>
+      ${wrong.length ? `<h3>À revoir (${wrong.length})</h3><ol class="recap">${wrong.map(x =>
+        `<li><b>Q${x.n + 1}.</b> ${x.q.q.replace(/<table[\s\S]*?<\/table>/, " [tableau] ")}<br>
+         Ta réponse : ${x.q.o[x.a.k]} — <b>Bonne réponse : ${x.q.o[x.q.a]}</b><br>
+         <span class="ex">${x.q.e}</span></li>`).join("")}</ol>` : ""}
+      <div class="actions"><button class="btn" id="again">Recommencer</button></div>
+    </div>`;
+  document.getElementById("again").addEventListener("click", () => { start(); window.scrollTo(0, 0); });
+}
+
+start();
+</script>
+</body>
+</html>

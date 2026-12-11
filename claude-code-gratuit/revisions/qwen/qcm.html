@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCM — Stats chapitres 1 &amp; 2</title>
+<style>
+  :root{ --c1:#1a5fb4; --c2:#a34700; --ok:#1c7c3c; --bad:#b3261e; }
+  *{box-sizing:border-box}
+  body{font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#f0f2f5;margin:0;min-height:100vh;
+       display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;color:#1c1e21;}
+  .card{background:#fff;width:100%;max-width:640px;border-radius:12px;box-shadow:0 2px 14px rgba(0,0,0,.12);padding:26px 30px;}
+  h1{font-size:19px;margin:0 0 4px;}
+  .sub{color:#666;font-size:12.5px;margin-bottom:14px;}
+  .progress{height:7px;background:#e3e7ee;border-radius:4px;margin:10px 0 18px;overflow:hidden;}
+  .progress>div{height:100%;background:linear-gradient(90deg,var(--c1),#4a90d9);width:0%;transition:width .3s;}
+  .chap{display:inline-block;font-size:11px;font-weight:700;color:#fff;border-radius:4px;padding:2px 8px;margin-bottom:8px;}
+  .chap1{background:var(--c1);} .chap2{background:var(--c2);}
+  .question{font-size:16.5px;font-weight:600;margin:2px 0 14px;line-height:1.35;}
+  .answers{display:flex;flex-direction:column;gap:8px;}
+  .ans{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:11px 14px;font-size:14.5px;
+       border:1.5px solid #cfd6e0;border-radius:9px;background:#fafbfd;cursor:pointer;transition:.15s;font-family:inherit;color:inherit;}
+  .ans:hover:not(:disabled){border-color:var(--c1);background:#eef4fb;transform:translateX(3px);}
+  .ans:disabled{cursor:default;}
+  .ans .letter{flex:0 0 26px;height:26px;border-radius:50%;background:#e3e7ee;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+  .ans.correct{border-color:var(--ok);background:#e8f5ec;}
+  .ans.correct .letter{background:var(--ok);color:#fff;}
+  .ans.wrong{border-color:var(--bad);background:#fdecea;}
+  .ans.wrong .letter{background:var(--bad);color:#fff;}
+  .feedback{margin-top:14px;padding:12px 14px;border-radius:9px;font-size:14px;line-height:1.4;display:none;}
+  .feedback.ok{display:block;background:#e8f5ec;border-left:4px solid var(--ok);}
+  .feedback.ko{display:block;background:#fdecea;border-left:4px solid var(--bad);}
+  .feedback b.verdict{display:block;font-size:15px;margin-bottom:3px;}
+  .feedback.ok b.verdict{color:var(--ok);} .feedback.ko b.verdict{color:var(--bad);}
+  .nav{margin-top:16px;display:flex;justify-content:space-between;align-items:center;}
+  .btn{font-family:inherit;font-size:15px;font-weight:600;padding:10px 22px;border-radius:9px;border:none;cursor:pointer;transition:.15s;}
+  .btn-next{background:var(--c1);color:#fff;}
+  .btn-next:hover{background:#154e94;}
+  .btn-restart{background:#eef1f5;color:#333;border:1.5px solid #cfd6e0;}
+  .btn-restart:hover{background:#e0e5ec;}
+  .counter{color:#888;font-size:13px;}
+  /* écran final */
+  .final{text-align:center;display:none;}
+  .score-big{font-size:52px;font-weight:800;margin:8px 0 2px;}
+  .score-msg{font-size:16px;margin-bottom:16px;}
+  .recap{text-align:left;margin-top:18px;}
+  .recap h3{font-size:14px;margin:14px 0 6px;border-bottom:1px solid #e3e7ee;padding-bottom:3px;}
+  .recap .rq{font-size:13.5px;margin:8px 0;padding:8px 12px;border-radius:8px;background:#fdecea;border-left:3px solid var(--bad);}
+  .recap .rq .exp{color:#444;margin-top:2px;}
+  .hidden{display:none;}
+  .toplink{font-size:12.5px;margin-top:14px;}
+  .toplink a{color:var(--c1);}
+</style>
+</head>
+<body>
+<div class="card">
+  <div id="quiz">
+    <h1>QCM — Statistiques descriptive</h1>
+    <div class="sub">15 questions des chapitres 1 (univariée) et 2 (bivariée). Clique sur une réponse : la correction s'affiche immédiatement.</div>
+    <div class="progress"><div id="bar"></div></div>
+    <div id="qchap" class="chap chap1">Chapitre 1</div>
+    <div id="qtext" class="question"></div>
+    <div id="answers" class="answers"></div>
+    <div id="feedback" class="feedback"></div>
+    <div class="nav">
+      <span class="counter" id="counter"></span>
+      <button class="btn btn-next hidden" id="nextBtn">Suivante ➜</button>
+    </div>
+    <div class="toplink"><a href="fiche.html">← Revoir la fiche de révision</a></div>
+  </div>
+
+  <div id="final" class="final">
+    <h1>Résultat</h1>
+    <div class="score-big" id="scoreBig"></div>
+    <div class="score-msg" id="scoreMsg"></div>
+    <button class="btn btn-restart" id="restartBtn">🔄 Recommencer le QCM</button>
+    <div class="recap" id="recap"></div>
+    <div class="toplink"><a href="fiche.html">← Revoir la fiche de révision</a></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // ---- CHAPITRE 1 ----
+  {ch:1, q:"Un groupe d'étudiants est interrogé sur la couleur de leurs yeux. Quel type de variable statistique est-ce ?",
+   a:["Variable quantitative discrète","Variable quantitative continue","Variable qualitative ordinale","Variable qualitative nominale"], ok:3,
+   exp:"La couleur des yeux n'est pas un nombre (pas d'addition possible) et il n'y a pas d'ordre consensuel entre les couleurs : c'est une variable qualitative nominale. Aucune moyenne ni médiane n'a de sens."},
+  {ch:1, q:"Le « nombre de frères et sœurs » d'un étudiant est une variable…",
+   a:["Quantitative discrète","Quantitative continue","Qualitative ordinale","Qualitative nominale"], ok:0,
+   exp:"C'est bien un nombre (addition a du sens → quantitative), mais ses modalités sont séparées par des valeurs « interdites » : on peut avoir 1 ou 2 frères, jamais 1,5. C'est donc discrète. La taille, elle, est continue."},
+  {ch:1, q:"Qu'est-ce qu'un échantillon ?",
+   a:["La propriété qui varie d'un individu à l'autre","L'ensemble complet des individus étudiés","Un sous-ensemble d'individus choisi au sein de la population","Une valeur que peut prendre la variable"], ok:2,
+   exp:"Échantillon = sous-ensemble choisi dans la population (l'ensemble complet des individus). Attention aux pièges : une « variable statistique » est une propriété qui varie d'un individu à l'autre, et une « modalité » est une valeur possible de cette variable."},
+  {ch:1, q:"Pour une colonne d'un tableau d'effectifs, la fréquence relative fᵢ vaut :",
+   a:["nᵢ × n","nᵢ / n","n / nᵢ","Σ nᵢ"], ok:1,
+   exp:"fᵢ = nᵢ / n : l'effectif de la colonne divisé par l'effectif total (taille de l'échantillon). La somme de toutes les fréquences vaut toujours 1, et la dernière fréquence cumulée aussi."},
+  {ch:1, q:"Pour représenter des données quantitatives continues regroupées en classes, quel graphique utilise-t-on et comment lit-on les fréquences ?",
+   a:["Un camembert ; l'angle de chaque quartier = f × 360°","Un diagramme en bâtons ; la hauteur = la fréquence","Un histogramme ; la surface de chaque rectangle est proportionnelle à la fréquence","Le polygone des fréquences cumulées ; la hauteur = la fréquence"], ok:2,
+   exp:"L'histogramme : rectangles de largeur = taille de la classe, dont la SURFACE est proportionnelle à la fréquence. Le camembert est pour les variables qualitatives, le diagramme en bâtons pour les variables discrètes."},
+  {ch:1, q:"Pour la variable « taille » regroupée en classes, la colonne [1,60 ; 1,65[ a une fréquence cumulée de 0,444. Que signifie ce nombre ?",
+   a:["Pr[Y = 1,60] ≃ 0,444","Pr[Y < 1,65] ≃ 0,444","Pr[Y ⩾ 1,65] ≃ 0,444","Pr[Y > 1,60] ≃ 0,444"], ok:1,
+   exp:"Point clé du cours : pour une variable en classes, la fréquence d'une colonne est associée au MAXIMUM de l'intervalle. La fréquence cumulée de la colonne [1,60 ; 1,65[ donne donc Pr[Y < 1,65] ≃ 0,444 : 44,4 % des étudiants mesurent moins de 1,65 m."},
+  {ch:1, q:"Quelle est la définition correcte de la médiane ?",
+   a:["La valeur qui apparaît le plus souvent","La moyenne des valeurs","Une modalité Med telle que Pr[X ⩾ Med] ⩾ 0,5 et Pr[X ⩽ Med] ⩾ 0,5","La valeur du milieu quand on ordonne les classes"], ok:2,
+   exp:"La médiane sépare la population en deux moitiés : au moins 50 % des individus ont une valeur ⩽ Med ET au moins 50 % ont une valeur ⩾ Med. Elle est définie pour les variables numériques ET ordinales (l'humeur oui, la moyenne non). « La valeur la plus fréquente » serait le mode, pas la médiane."},
+  {ch:1, q:"On calcule Var(X) = m(X²) − (m(X))² et s(X) = √Var(X), puis l'écart-type corrigé ŝ(X) = √(n/(n−1)) · s(X). Que peut-on affirmer ?",
+   a:["ŝ(X) est toujours plus grand que s(X)","ŝ(X) est toujours plus petit que s(X)","ŝ(X) = s(X) quand n est grand","s(X) est toujours plus grand que ŝ(X)"], ok:0,
+   exp:"Comme n/(n−1) > 1 pour tout n ⩾ 2, on a toujours ŝ(X) > s(X). C'est le PLUS GRAND des deux écart-types calculés par la calculatrice ; ce cours utilise s (le plus petit). Et la variance s'écore bien m(X²) − (m(X))², pas l'inverse."},
+  // ---- CHAPITRE 2 ----
+  {ch:2, q:"Deux variables sont dites « appariées » quand…",
+   a:["Elles sont toutes les deux quantitatives","Elles sont définies pour les mêmes individus","L'une est la cause de l'autre","Leur coefficient de corrélation est proche de 1"], ok:1,
+   exp:"Appariées = chaque valeur de l'une est associée à une valeur de l'autre chez le MÊME individu (revenu du mari / revenu de la femme d'un couple). C'est une condition nécessaire pour étudier un lien. Revenu des hommes vs revenu des femmes : individus différents → pas appariées."},
+  {ch:2, q:"Pourquoi le cours met-il en garde contre l'interprétation « variable indépendante = cause, variable dépendante = conséquence » ?",
+   a:["Parce que la variable indépendante est toujours mesurée avec erreur","Parce qu'un lien statistique ne prouve pas la causalité : des causes communes peuvent expliquer les deux variables","Parce que la variable dépendante cause toujours la variable indépendante","Parce que la corrélation de Spearman impose l'inverse de la causalité"], ok:1,
+   exp:"Exemple du cours : lien entre revenu des parents et niveau d'étude des enfants — ce n'est pas forcément le revenu qui cause les études ; des causes communes (milieu social, capital culturel…) peuvent influencer les deux variables à la fois."},
+  {ch:2, q:"La covariance Cov(X;Y) s'écrit de façon équivalente par :",
+   a:["m(XY) − m(X)·m(Y)","m(XY) − m(X) + m(Y)","m(X)·m(Y) − m(XY)","m((X−m(X))·(Y−m(Y)))²"], ok:0,
+   exp:"Cov(X;Y) = m((X−m(X))·(Y−m(Y))) = m(XY) − m(X)·m(Y), où m(XY) est la moyenne des produits xᵢyᵢ des individus appariés. Le cours recommande la seconde forme : elle est plus efficace pour les calculs."},
+  {ch:2, q:"Sur un échantillon, on trouve r(X;Y) ≃ −0,61 entre l'âge et les performances mémorielles. Qu'en conclure ?",
+   a:["Il n'y a aucun lien entre les deux variables","Il y a un fort lien linéaire : les points sont presque alignés sur une droite","Il y a déjà un lien réel : Y tend à diminuer quand X augmente, mais le lien n'est pas « fort » (seuil |r| > 0,75)","Y diminue nécessairement quand X augmente, et c'est causé par X"], ok:2,
+   exp:"Selon les seuils du cours : |r| > 0,75 = fort lien linéaire ; 0,5 < |r| < 0,75 = lien déjà réel mais pas très fort. Le signe négatif indique que Y tend à diminuer quand X augmente (les performances mémorielles baissent avec l'âge). « Aucun lien » correspondrait à r ≈ 0, et rien ne prouve la causalité."},
+  {ch:2, q:"Pour le coefficient de corrélation des rangs de Spearman, deux individus ont la même valeur de X et devraient recevoir les rangs 7 et 8. Que fait-on ?",
+   a:["On attribue le rang 7 au premier et le rang 8 au second, dans l'ordre du tableau","On attribue à tous les deux le rang 7,5","On attribue à tous les deux le rang 7","On supprime ces individus du calcul"], ok:1,
+   exp:"En cas d'ex æquo, on attribue à tous la MOYENNE des rangs concernés : (7+8)/2 = 7,5, puis on continue au rang suivant (9). Cela évite de choisir arbitrairement lequel des deux reçoit quel rang. rs est ensuite calculé via 1 − 6Σ(x′ᵢ−y′ᵢ)²/(n(n²−1))."},
+  {ch:2, q:"On veut prédire la note mémorielle d'une personne de 80 ans, puis l'âge d'une personne de note 25. Que dit le cours sur les droites de régression ?",
+   a:["Une seule droite suffit : on inverse simplement l'équation","Il existe deux droites distinctes : Y = aX + b avec a = Cov/Var(X), et X = a′Y + b′ avec a′ = Cov/Var(Y)","Il existe deux droites identiques car elles passent toutes les deux par (m(X); m(Y))","La droite de X en fonction de Y a une pente plus grande en valeur absolue"], ok:1,
+   exp:"Prédire Y à partir de X et prédire X à partir de Y donnent DEUX pentes différentes : a = Cov/Var(X) = r·s(Y)/s(X) contre a′ = Cov/Var(Y) = r·s(X)/s(Y). « Les gens de 80 ans ont une note ~25 » n'implique pas « les gens de note 25 ont ~80 ans ». Les deux droites passent bien par le point des moyennes, mais ce sont bien deux droites distinctes."},
+  {ch:2, q:"Parmi ces grandeurs, laquelle n'a PAS d'unité (son changer d'unité ne la modifie pas) ?",
+   a:["La moyenne m(X)","L'écart-type s(X)","La variance Var(X)","Le coefficient de corrélation r(X;Y)"], ok:3,
+   exp:"Les coefficients de corrélation (r et rs) sont des nombres sans unité, compris entre −1 et +1 : si l'âge avait été mesuré en mois au lieu d'années, moyenne et écart-type seraient 12 fois plus grands, mais r ne changerait pas. La moyenne a l'unité de X, l'écart-type aussi, la variance l'unité au carré."}
+];
+
+let idx = 0, score = 0;
+const mistakes = [];
+const answered = new Array(QUESTIONS.length).fill(false);
+
+const $ = id => document.getElementById(id);
+const letters = ["A","B","C","D","E"];
+
+function render(){
+  const q = QUESTIONS[idx];
+  $("qchap").textContent = "Chapitre " + q.ch;
+  $("qchap").className = "chap chap" + q.ch;
+  $("qtext").textContent = q.q;
+  $("counter").textContent = "Question " + (idx+1) + " / " + QUESTIONS.length;
+  $("bar").style.width = (idx / QUESTIONS.length * 100) + "%";
+  $("feedback").className = "feedback";
+  $("feedback").innerHTML = "";
+  $("nextBtn").classList.add("hidden");
+  const box = $("answers");
+  box.innerHTML = "";
+  q.a.forEach((txt, i) => {
+    const b = document.createElement("button");
+    b.className = "ans";
+    b.innerHTML = '<span class="letter">' + letters[i] + '</span><span>' + txt + '</span>';
+    b.onclick = () => pick(i, b);
+    box.appendChild(b);
+  });
+}
+
+function pick(i, btn){
+  const q = QUESTIONS[idx];
+  const buttons = $("answers").children;
+  for (const b of buttons) b.disabled = true;
+  const isOk = (i === q.ok);
+  buttons[q.ok].classList.add("correct");
+  if (!isOk) btn.classList.add("wrong");
+  if (isOk) score++;
+  else mistakes.push(idx);
+  answered[idx] = true;
+  const fb = $("feedback");
+  fb.className = "feedback " + (isOk ? "ok" : "ko");
+  fb.innerHTML = "<b class='verdict'>" + (isOk ? "✓ Bonne réponse !" : "✗ Mauvaise réponse") + "</b>" + q.exp;
+  $("nextBtn").classList.remove("hidden");
+  $("nextBtn").textContent = (idx === QUESTIONS.length - 1) ? "Voir mon score 🏁" : "Suivante ➜";
+}
+
+$("nextBtn").onclick = () => {
+  if (idx === QUESTIONS.length - 1) return finish();
+  idx++;
+  render();
+};
+
+function finish(){
+  $("quiz").classList.add("hidden");
+  $("final").style.display = "block";
+  const pct = Math.round(score / QUESTIONS.length * 100);
+  $("scoreBig").textContent = score + " / " + QUESTIONS.length;
+  $("scoreBig").style.color = pct >= 80 ? "var(--ok)" : pct >= 50 ? "#b8860b" : "var(--bad)";
+  let msg;
+  if (pct === 100) msg = "Parfait ! 🏆 Wednesday te fait un sans-faute.";
+  else if (pct >= 80) msg = "Excellent, tu es prêt·e pour le partiel. 💪";
+  else if (pct >= 50) msg = "C'est en cours : relance la fiche puis recommence.";
+  else msg = "Reprend la fiche de révision chapitre par chapitre, puis retente le QCM.";
+  $("scoreMsg").textContent = msg;
+  const recap = $("recap");
+  recap.innerHTML = "";
+  if (mistakes.length){
+    const h = document.createElement("h3");
+    h.textContent = "À revoir (" + mistakes.length + " erreur" + (mistakes.length>1?"s":"") + ") :";
+    recap.appendChild(h);
+    for (const i of mistakes){
+      const q = QUESTIONS[i];
+      const d = document.createElement("div");
+      d.className = "rq";
+      d.innerHTML = "<b>Q" + (i+1) + ".</b> " + q.q +
+        "<div class='exp'><b>Bonne réponse :</b> " + letters[q.ok] + ". " + q.a[q.ok] + "<br>" + q.exp + "</div>";
+      recap.appendChild(d);
+    }
+  }
+}
+
+$("restartBtn").onclick = () => {
+  idx = 0; score = 0; mistakes.length = 0;
+  $("final").style.display = "none";
+  $("quiz").classList.remove("hidden");
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

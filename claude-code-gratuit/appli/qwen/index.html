@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mes Études</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+<style>
+  :root{
+    --bg:#f2f4f9; --card:#ffffff; --ink:#1c2333; --muted:#6b7280;
+    --accent:#5b5bd6; --accent-soft:#eeeefc; --line:#e5e8f0;
+    --good:#16a34a; --good-soft:#e8f7ee; --bad:#dc2626; --bad-soft:#fdecec;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    line-height:1.45;
+  }
+  header{
+    position:sticky; top:0; z-index:10;
+    background:linear-gradient(135deg,#4f46e5,#7c3aed);
+    color:#fff; padding:18px 20px;
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    box-shadow:0 2px 12px rgba(0,0,0,.15);
+  }
+  header h1{font-size:1.25rem; margin:0; flex:1; min-width:160px}
+  .overall-pill{
+    background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35);
+    border-radius:999px; padding:8px 18px; font-size:.95rem; text-align:center;
+  }
+  .overall-pill b{display:block; font-size:1.35rem; line-height:1.1}
+  .overall-pill small{opacity:.85}
+  main{max-width:1100px; margin:0 auto; padding:22px 16px 60px}
+  section{margin-bottom:30px}
+  h2{
+    font-size:1.05rem; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--muted); margin:0 0 12px; display:flex; align-items:center; gap:8px;
+  }
+  h2 .count{
+    background:var(--accent-soft); color:var(--accent); border-radius:999px;
+    font-size:.75rem; padding:2px 9px; letter-spacing:0; text-transform:none;
+  }
+  .grid{display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .two-col{display:grid; gap:22px; grid-template-columns:1fr}
+  @media (min-width:860px){ .two-col{grid-template-columns:1.2fr 1fr} }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px; box-shadow:0 1px 3px rgba(16,24,40,.06);
+  }
+  .empty{
+    border:2px dashed var(--line); border-radius:var(--radius); padding:22px;
+    color:var(--muted); text-align:center; font-size:.95rem;
+  }
+  form.add{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+  input[type=text],input[type=number],input[type=date],select{
+    border:1px solid var(--line); border-radius:9px; padding:9px 11px;
+    font-size:.95rem; background:#fff; color:var(--ink); font-family:inherit;
+  }
+  input:focus,select:focus{outline:2px solid var(--accent); outline-offset:1px; border-color:transparent}
+  input[type=text]{flex:1; min-width:140px}
+  input[type=number]{width:86px}
+  input[type=date]{flex:1; min-width:150px}
+  select{flex:1; min-width:130px}
+  button{
+    border:none; border-radius:9px; padding:9px 14px; font-size:.92rem;
+    font-family:inherit; cursor:pointer; background:var(--accent); color:#fff;
+    transition:filter .12s;
+  }
+  button:hover{filter:brightness(1.1)}
+  button.ghost{background:var(--accent-soft); color:var(--accent)}
+  button.icon{
+    background:transparent; color:var(--muted); padding:4px 8px; font-size:1.05rem;
+    border-radius:8px; line-height:1;
+  }
+  button.icon:hover{background:var(--bad-soft); color:var(--bad)}
+  /* ---- matières ---- */
+  .subj-head{display:flex; align-items:center; gap:8px; margin-bottom:10px}
+  .subj-head .name{font-weight:650; font-size:1.05rem; flex:1; word-break:break-word}
+  .chip{
+    background:var(--accent-soft); color:var(--accent); border-radius:999px;
+    font-size:.75rem; padding:3px 10px; white-space:nowrap;
+  }
+  .avg-badge{
+    border-radius:999px; padding:4px 13px; font-weight:700; font-size:.95rem;
+    background:#eef0f4; color:var(--muted); white-space:nowrap;
+  }
+  .avg-badge.good{background:var(--good-soft); color:var(--good)}
+  .avg-badge.bad{background:var(--bad-soft); color:var(--bad)}
+  .grade-row{display:flex; align-items:center; gap:8px; margin-top:8px}
+  .grade-row input[type=text]{flex:1; min-width:0}
+  .grade-row input.coef{width:64px; text-align:center}
+  .grade-row .note-val{flex:1; font-size:.9rem; color:var(--muted)}
+  .add-note{margin-top:10px; width:100%}
+  .subj-foot{margin-top:10px; font-size:.8rem; color:var(--muted)}
+  /* ---- examens ---- */
+  .exam{
+    display:flex; align-items:center; gap:10px; padding:10px 4px;
+    border-bottom:1px solid var(--line);
+  }
+  .exam:last-child{border-bottom:none}
+  .exam .info{flex:1; min-width:0}
+  .exam .title{font-weight:600; word-break:break-word}
+  .exam .meta{font-size:.8rem; color:var(--muted)}
+  .exam.past{opacity:.5}
+  .exam.past .title{text-decoration:line-through}
+  .days{
+    border-radius:10px; padding:5px 12px; font-size:.82rem; font-weight:650;
+    white-space:nowrap; text-align:center; min-width:86px;
+    background:var(--accent-soft); color:var(--accent);
+  }
+  .days.soon{background:#fef3c7; color:#b45309}
+  .days.today{background:var(--bad-soft); color:var(--bad)}
+  .days.past{background:#eef0f4; color:var(--muted)}
+  /* ---- révision ---- */
+  .session{display:flex; align-items:center; gap:10px; padding:8px 4px; border-bottom:1px solid var(--line)}
+  .session:last-child{border-bottom:none}
+  .session label{flex:1; display:flex; align-items:center; gap:10px; cursor:pointer; word-break:break-word}
+  .session input[type=checkbox]{width:19px; height:19px; accent-color:var(--accent); cursor:pointer; flex-shrink:0}
+  .session.done .txt{text-decoration:line-through; color:var(--muted)}
+  .progress{font-size:.85rem; color:var(--muted); margin-bottom:8px}
+  footer{
+    max-width:1100px; margin:0 auto; padding:0 16px 40px;
+    color:var(--muted); font-size:.8rem; display:flex; gap:12px; align-items:center; flex-wrap:wrap;
+  }
+  footer button{background:transparent; color:var(--muted); text-decoration:underline; padding:4px}
+  footer button:hover{color:var(--bad)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 Mes Études</h1>
+  <div class="overall-pill" id="overall-box">
+    <small>Moyenne générale</small>
+    <b id="overall-avg">—</b>
+    <small id="overall-detail"></small>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>📖 Matières &amp; notes <span class="count" id="count-subjects">0</span></h2>
+    <form class="add" onsubmit="return addSubject(event)">
+      <input type="text" id="subj-name" placeholder="Nom de la matière (ex : Maths)" autocomplete="off">
+      <input type="text" class="coef" id="subj-coef" placeholder="Coef" inputmode="decimal" autocomplete="off">
+      <button type="submit">+ Ajouter</button>
+    </form>
+    <div class="grid" id="subjects-grid"></div>
+  </section>
+
+  <div class="two-col">
+    <section>
+      <h2>🗓️ Examens à venir <span class="count" id="count-exams">0</span></h2>
+      <form class="add" onsubmit="return addExam(event)">
+        <input type="text" id="exam-title" placeholder="Examen (ex : Bac de maths)" autocomplete="off">
+        <select id="exam-subject" title="Matière associée (facultatif)"></select>
+        <input type="date" id="exam-date" title="Date de l'examen">
+        <button type="submit">+ Ajouter</button>
+      </form>
+      <div class="card" id="exams-list"></div>
+    </section>
+
+    <section>
+      <h2>✅ Séances de révision <span class="count" id="count-sessions">0</span></h2>
+      <form class="add" onsubmit="return addSession(event)">
+        <input type="text" id="session-title" placeholder="Ex : Réviser les intégrales" autocomplete="off">
+        <button type="submit">+ Ajouter</button>
+      </form>
+      <div class="card" id="sessions-list"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <span>💾 Tout est enregistré automatiquement dans ce navigateur (aucune donnée ne quitte ton PC).</span>
+  <button onclick="resetAll()">Tout réinitialiser</button>
+</footer>
+
+<script>
+'use strict';
+
+/* ================== État & persistance ================== */
+const KEY = 'mes-etudes-v1';
+
+function emptyState(){ return { subjects:[], grades:[], exams:[], sessions:[] }; }
+
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.subjects)) return Object.assign(emptyState(), s);
+  }catch(e){}
+  return emptyState();
+}
+let state = load();
+
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ alert("Impossible d'enregistrer les données (stockage du navigateur indisponible)."); }
+}
+
+const uid = () => (self.crypto && crypto.randomUUID)
+  ? crypto.randomUUID()
+  : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g,
+    c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* Accepte "14", "14,5" ou "14.5" ; renvoie null si vide/invalide */
+function parseNum(v){
+  if (v == null) return null;
+  const t = String(v).trim().replace(',', '.');
+  if (t === '') return null;
+  const n = parseFloat(t);
+  return isNaN(n) ? null : n;
+}
+
+/* Poids d'un coefficient : 1 si absent ou <= 0 */
+function weight(c){
+  const n = parseNum(c);
+  return (n != null && n > 0) ? n : 1;
+}
+
+/* ================== Calcul des moyennes ================== */
+function subjectAverage(sid){
+  let sum = 0, wsum = 0, count = 0;
+  for (const g of state.grades){
+    if (g.subjectId !== sid) continue;
+    const n = parseNum(g.note);
+    if (n == null) continue;
+    const w = weight(g.coef);
+    sum += n * w; wsum += w; count++;
+  }
+  return count ? sum / wsum : null;
+}
+
+function overallAverage(){
+  let sum = 0, wsum = 0, count = 0;
+  for (const s of state.subjects){
+    const a = subjectAverage(s.id);
+    if (a == null) continue;
+    const w = weight(s.coef);
+    sum += a * w; wsum += w; count++;
+  }
+  return count ? sum / wsum : null;
+}
+
+const fmt = a => a == null ? '—' : a.toFixed(2).replace('.', ',');
+const avgClass = a => a == null ? '' : (a >= 10 ? 'good' : 'bad');
+
+/* ================== Rendu : matières ================== */
+function renderSubjects(){
+  const grid = document.getElementById('subjects-grid');
+  document.getElementById('count-subjects').textContent = state.subjects.length;
+  document.getElementById('exam-subject').innerHTML =
+    '<option value="">— Sans matière —</option>' +
+    state.subjects.map(s =>
+      `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+
+  if (!state.subjects.length){
+    grid.innerHTML = '<div class="empty">Aucune matière pour l’instant.<br>Ajoute ta première matière ci-dessus 👆</div>';
+    return;
+  }
+
+  grid.innerHTML = state.subjects.map(s => {
+    const grades = state.grades.filter(g => g.subjectId === s.id);
+    const coef = parseNum(s.coef);
+    return `
+    <div class="card" id="subj-card-${s.id}">
+      <div class="subj-head">
+        <span class="name">${esc(s.name)}</span>
+        <span class="chip">coef ${coef != null ? esc(s.coef) : '1'}</span>
+        <span class="avg-badge ${avgClass(subjectAverage(s.id))}" id="avg-${s.id}">
+          ${fmt(subjectAverage(s.id))}<small style="font-weight:400">/20</small>
+        </span>
+        <button class="icon" title="Supprimer la matière" onclick="delSubject('${s.id}')">🗑</button>
+      </div>
+      ${grades.map(g => `
+        <div class="grade-row">
+          <input type="text" inputmode="decimal" placeholder="Note (ex : 14,5)" value="${esc(g.note)}"
+                 oninput="setGrade('${g.id}','note',this.value)">
+          <input type="text" class="coef" inputmode="decimal" placeholder="Coef" value="${esc(g.coef)}"
+                 oninput="setGrade('${g.id}','coef',this.value)">
+          <button class="icon" title="Supprimer la note" onclick="delGrade('${g.id}')">✕</button>
+        </div>`).join('')}
+      <button class="ghost add-note" onclick="addGrade('${s.id}')">+ Ajouter une note</button>
+      <div class="subj-foot">${grades.length} note${grades.length > 1 ? 's' : ''} · coefficient matière : ${coef != null ? esc(s.coef) : '1'}</div>
+    </div>`;
+  }).join('');
+}
+
+function addSubject(ev){
+  ev.preventDefault();
+  const nameEl = document.getElementById('subj-name');
+  const coefEl = document.getElementById('subj-coef');
+  const name = nameEl.value.trim();
+  if (!name){ nameEl.focus(); return false; }
+  state.subjects.push({ id: uid(), name, coef: coefEl.value.trim() });
+  coefEl.value = '';
+  nameEl.value = '';
+  save(); renderAll(); nameEl.focus();
+  return false;
+}
+
+function delSubject(sid){
+  const s = state.subjects.find(x => x.id === sid);
+  if (!s) return;
+  const n = state.grades.filter(g => g.subjectId === sid).length;
+  if (!confirm(`Supprimer « ${s.name} » et ses ${n} note${n > 1 ? 's' : ''} ?`)) return;
+  state.subjects = state.subjects.filter(x => x.id !== sid);
+  state.grades = state.grades.filter(g => g.subjectId !== sid);
+  state.exams.forEach(e => { if (e.subjectId === sid) e.subjectId = null; });
+  save(); renderAll();
+}
+
+function addGrade(sid){
+  state.grades.push({ id: uid(), subjectId: sid, note: '', coef: '' });
+  save(); renderSubjects(); updateStats();
+  const rows = document.querySelectorAll(`#subj-card-${sid} .grade-row input[type=text]`);
+  if (rows.length) rows[rows.length - 2].focus();  /* le champ "Note" de la nouvelle ligne */
+}
+
+function setGrade(gid, field, value){
+  const g = state.grades.find(x => x.id === gid);
+  if (!g) return;
+  g[field] = value;
+  save();
+  updateStats();
+  const badge = document.getElementById('avg-' + g.subjectId);
+  if (badge){
+    const a = subjectAverage(g.subjectId);
+    badge.className = 'avg-badge ' + avgClass(a);
+    badge.innerHTML = fmt(a) + '<small style="font-weight:400">/20</small>';
+  }
+}
+
+function delGrade(gid){
+  state.grades = state.grades.filter(g => g.id !== gid);
+  save(); renderSubjects(); updateStats();
+}
+
+/* ================== Rendu : examens ================== */
+function daysUntil(dateStr){
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const d = new Date(dateStr + 'T00:00:00');
+  if (isNaN(d)) return null;
+  return Math.round((d - today) / 86400000);
+}
+
+function daysLabel(n){
+  if (n == null) return { text: 'date ?', cls: 'past' };
+  if (n < 0)  return { text: 'passé', cls: 'past' };
+  if (n === 0) return { text: "aujourd'hui !", cls: 'today' };
+  if (n === 1) return { text: 'demain', cls: 'soon' };
+  return { text: `dans ${n} jour${n > 1 ? 's' : ''}`, cls: n <= 7 ? 'soon' : '' };
+}
+
+function renderExams(){
+  const box = document.getElementById('exams-list');
+  document.getElementById('count-exams').textContent = state.exams.length;
+
+  if (!state.exams.length){
+    box.innerHTML = '<div class="empty">Aucun examen ajouté. Ajoute-en un ci-dessus 👆</div>';
+    return;
+  }
+
+  const withDays = state.exams.map(e => ({ e, n: daysUntil(e.date) }));
+  withDays.sort((a, b) => {
+    const pa = a.n == null, pb = b.n == null;
+    if (pa && pb) return 0;
+    if (pa) return 1;           /* sans date : à la fin */
+    if (pb) return -1;
+    if ((a.n < 0) !== (b.n < 0)) return a.n < 0 ? 1 : -1;  /* passés en dernier */
+    return a.n - b.n;
+  });
+
+  box.innerHTML = withDays.map(({ e, n }) => {
+    const lbl = daysLabel(n);
+    const subj = e.subjectId ? state.subjects.find(s => s.id === e.subjectId) : null;
+    let dateTxt = 'date non précisée';
+    if (e.date){
+      const d = new Date(e.date + 'T00:00:00');
+      if (!isNaN(d)){
+        const opts = { weekday: 'short', day: 'numeric', month: 'short' };
+        if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+        dateTxt = d.toLocaleDateString('fr-FR', opts);
+      }
+    }
+    return `
+    <div class="exam ${lbl.cls === 'past' ? 'past' : ''}">
+      <div class="info">
+        <div class="title">${esc(e.title)}</div>
+        <div class="meta">${subj ? esc(subj.name) + ' · ' : ''}${dateTxt}</div>
+      </div>
+      <span class="days ${lbl.cls}">${lbl.text}</span>
+      <button class="icon" title="Supprimer" onclick="delExam('${e.id}')">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function addExam(ev){
+  ev.preventDefault();
+  const titleEl = document.getElementById('exam-title');
+  const subjEl = document.getElementById('exam-subject');
+  const dateEl = document.getElementById('exam-date');
+  const title = titleEl.value.trim();
+  if (!title){ titleEl.focus(); return false; }
+  state.exams.push({ id: uid(), title, subjectId: subjEl.value || null, date: dateEl.value || '' });
+  titleEl.value = ''; dateEl.value = '';
+  save(); renderExams(); titleEl.focus();
+  return false;
+}
+
+function delExam(id){
+  state.exams = state.exams.filter(e => e.id !== id);
+  save(); renderExams();
+}
+
+/* ================== Rendu : séances de révision ================== */
+function renderSessions(){
+  const box = document.getElementById('sessions-list');
+  document.getElementById('count-sessions').textContent = state.sessions.length;
+
+  if (!state.sessions.length){
+    box.innerHTML = '<div class="empty">Aucune séance prévue. Ajoute-en une ci-dessus 👆</div>';
+    return;
+  }
+
+  const done = state.sessions.filter(s => s.done).length;
+  box.innerHTML =
+    `<div class="progress">${done} séance${done > 1 ? 's' : ''} faite${done > 1 ? 's' : ''} sur ${state.sessions.length}</div>` +
+    state.sessions.map(s => `
+    <div class="session ${s.done ? 'done' : ''}">
+      <label>
+        <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSession('${s.id}')">
+        <span class="txt">${esc(s.title)}</span>
+      </label>
+      <button class="icon" title="Supprimer" onclick="delSession('${s.id}')">✕</button>
+    </div>`).join('');
+}
+
+function addSession(ev){
+  ev.preventDefault();
+  const el = document.getElementById('session-title');
+  const title = el.value.trim();
+  if (!title){ el.focus(); return false; }
+  state.sessions.push({ id: uid(), title, done: false });
+  el.value = '';
+  save(); renderSessions(); el.focus();
+  return false;
+}
+
+function toggleSession(id){
+  const s = state.sessions.find(x => x.id === id);
+  if (!s) return;
+  s.done = !s.done;
+  save(); renderSessions();
+}
+
+function delSession(id){
+  state.sessions = state.sessions.filter(s => s.id !== id);
+  save(); renderSessions();
+}
+
+/* ================== Stats globales & rendu ================== */
+function updateStats(){
+  const a = overallAverage();
+  document.getElementById('overall-avg').textContent = fmt(a);
+  document.getElementById('overall-avg').style.color = a == null ? '' : (a >= 10 ? '#8ef0b0' : '#ffb3b3');
+  const graded = state.subjects.filter(s => subjectAverage(s.id) != null).length;
+  document.getElementById('overall-detail').textContent =
+    a == null ? '' : `sur ${graded} matière${graded > 1 ? 's' : ''} notée${graded > 1 ? 's' : ''}`;
+}
+
+function renderAll(){
+  renderSubjects();
+  renderExams();
+  renderSessions();
+  updateStats();
+}
+
+function resetAll(){
+  if (!confirm('Effacer définitivement toutes les données (matières, notes, examens, séances) ?')) return;
+  state = emptyState();
+  save(); renderAll();
+}
+
+renderAll();
+</script>
+</body>
+</html>

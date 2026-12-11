@@ -1,0 +1,9 @@
+{
+  "env": {
+    "CLAUDE_STREAM_IDLE_TIMEOUT_MS": "1800000",
+    "API_TIMEOUT_MS": "3600000"
+  },
+  "permissions": {
+    "deny": ["WebSearch"]
+  }
+}

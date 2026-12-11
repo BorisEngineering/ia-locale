@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche de révision — Stats chapitres 1 &amp; 2</title>
+<style>
+  :root{
+    --c1:#1a5fb4; --c2:#a34700; --ok:#1c7c3c; --bad:#b3261e;
+    --bg:#f7f8fa; --line:#d8dde5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,Arial,sans-serif;
+    font-size:11.5px; line-height:1.32; color:#1c1e21; background:var(--bg);
+  }
+  .page{max-width:860px;margin:0 auto;background:#fff;padding:18px 26px;}
+  h1{font-size:20px;margin:0 0 2px;color:#111;}
+  .subtitle{color:#555;font-size:11px;margin-bottom:10px;}
+  h2{font-size:14px;margin:12px 0 5px;padding:3px 8px;border-radius:4px;color:#fff;}
+  .ch1 h2{background:var(--c1);} .ch2 h2{background:var(--c2);}
+  h3{font-size:12px;margin:8px 0 3px;color:#222;border-bottom:1px solid var(--line);padding-bottom:1px;}
+  p{margin:3px 0;}
+  ul{margin:2px 0 4px;padding-left:16px;}
+  li{margin:1.5px 0;}
+  table{border-collapse:collapse;margin:4px auto;font-size:10.5px;}
+  th,td{border:1px solid #999;padding:2px 7px;text-align:center;}
+  th{background:#eef1f5;}
+  .def{background:#eef4fb;border-left:3px solid var(--c1);padding:4px 8px;margin:4px 0;border-radius:0 4px 4px 0;}
+  .ch2 .def{background:#fbf1e8;border-left-color:var(--c2);}
+  .warn{background:#fdecea;border-left:3px solid var(--bad);padding:4px 8px;margin:4px 0;border-radius:0 4px 4px 0;}
+  .formula{font-family:"Cambria Math",Georgia,serif;font-style:italic;}
+  .formula b{font-style:normal;}
+  .box{display:inline-block;vertical-align:top;width:48%;border:1px solid var(--line);border-radius:5px;padding:5px 9px;margin:2px 1% 4px 0;}
+  .two{display:flex;gap:14px;}
+  .two>div{flex:1;}
+  .tag{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;border-radius:3px;padding:0 5px;margin-right:4px;vertical-align:1px;}
+  .t1{background:var(--c1);} .t2{background:var(--c2);}
+  .center{text-align:center;}
+  @media print{
+    body{font-size:9.6px;background:#fff;}
+    .page{max-width:none;padding:0 6mm;}
+    @page{size:A4;margin:10mm;}
+    .noprint{display:none;}
+    h2{break-after:avoid;} h3{break-after:avoid;}
+    .def,.warn,.box{break-inside:avoid;}
+    table{break-inside:avoid;}
+  }
+  .noprint{background:#fff8e1;border:1px solid #e6c200;border-radius:5px;padding:5px 9px;margin:6px 0;}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="noprint">
+  <b>Impression :</b> Ctrl/⌘+P → cette fiche est calibrée pour tenir sur 2 pages A4.
+  <a href="qcm.html" style="float:right;font-weight:700;">➜ Aller au QCM</a>
+</div>
+
+<h1>Statistiques descriptives — Chapitres 1 &amp; 2</h1>
+<div class="subtitle">Ch. 1 : statistique <b>univariée</b> (une seule variable) · Ch. 2 : statistique <b>bivariée</b> (deux variables appariées)</div>
+
+<h2 style="background:var(--c1)">CHAPITRE 1 — Statistique descriptive univariée</h2>
+
+<h3>1. Vocabulaire de base</h3>
+<div class="two">
+<div>
+<p><b>Variable statistique</b> : propriété qui varie d'un individu à l'autre (notée X, Y, Z).</p>
+<p><b>Individu</b> : élément dont on étudie les propriétés (pas forcément une personne !).</p>
+<p><b>Population</b> : ensemble des individus étudiés. <b>Échantillon</b> : sous-ensemble choisi dans la population.</p>
+<p><b>Modalité</b> : valeur que peut prendre la variable. <b>Effectif</b> d'une modalité : nombre d'individus chez qui la variable prend cette valeur (noté n<sub>i</sub>).</p>
+<p><b>Proportion</b> : (nb d'individus ayant la propriété) ÷ (nb total) ∈ [0 ; 1].</p>
+</div>
+<div>
+<table>
+<tr><th></th><th>Discrète</th><th>Continue</th></tr>
+<tr><td><b>Quantitative</b><br>(nombres, addition a du sens)</td><td>modalités séparées par des valeurs « interdites »<br><i>ex. nb de frères/sœurs</i></td><td>modalités forment un intervalle<br><i>ex. la taille</i></td></tr>
+<tr><td><b>Qualitative</b><br>(non quantitative)</td><td colspan="2"><b>Ordinale</b> : modalités ordonnées de façon consensuelle <i>(humeur)</i> — <b>Nominale</b> : pas d'ordre <i>(nationalité, couleur des yeux)</i></td></tr>
+</table>
+<p style="margin-top:4px">Règle : couleur des yeux → ni moyenne, ni médiane ; humeur (ordinale) → médiane oui, moyenne non ; taille → tout.</p>
+</div>
+</div>
+
+<h3>2. Regroupement, fréquences, fréquences cumulées</h3>
+<ul>
+<li><b>Par modalités</b> (variable discrète/qualitative) : un tableau modalité/effectif. Notations : x<sub>i</sub> = modalité i, n<sub>i</sub> = effectif i, r = nombre de colonnes, n = effectif total = n<sub>1</sub>+…+n<sub>r</sub>.</li>
+<li><b>En classes</b> (variable continue) : on regroupe les valeurs en intervalles <b>[a<sub>i</sub> ; a<sub>i+1</sub>[</b> (minimum inclus, maximum exclu). ⚠️ On <b>perd de l'information</b> : on ne sait plus que « la valeur est dans la classe ».</li>
+</ul>
+<div class="def">
+<p><b>Fréquence</b> (relative) d'une colonne : <span class="formula">f<sub>i</sub> = n<sub>i</sub> / n</span>. Somme de toutes les fréquences = 1.</p>
+<p><b>Fréquence cumulée</b> de la colonne i : <span class="formula">f<sub>1</sub>+…+f<sub>i</sub></span> = <b>Pr[X ⩽ a<sub>i</sub>]</b>. La dernière vaut toujours 1.</p>
+<p class="center">⚠️ <b>Key point :</b> pour une variable en classes, la fréquence d'une colonne est associée au <b>maximum de l'intervalle</b> : la fréquence cumulée de la colonne [1,60 ; 1,65[ donne <b>Pr[Y &lt; 1,65]</b>, pas Pr[Y ⩽ 1,60].</p>
+</div>
+
+<h3>3. Graphiques</h3>
+<table>
+<tr><th></th><th>Camembert</th><th>Diagramme en bâtons</th><th>Histogramme</th><th>Polygone des fréquences cumulées</th></tr>
+<tr><td>Pour</td><td>variable qualitative</td><td>variable numérique <b>discrète</b></td><td>données en <b>classes</b></td><td>données en classes</td></tr>
+<tr><td>Code</td><td>angle = f × 360°</td><td>hauteur = fréquence</td><td><b>surface</b> du rectangle ∝ fréquence (largeur = taille de classe)</td><td>points (borne sup ; fréquence cumulée), reliés par segments ; demi-droites à 0 à gauche et à 1 à droite</td></tr>
+</table>
+<p><b>Fonction de répartition</b> : <span class="formula">F<sub>X</sub>(a) = Pr[X ⩽ a]</span>. Le polygone en est une approche approchée/géométrique.</p>
+
+<h3>4. Médiane, quartiles</h3>
+<div class="def">
+<p><b>Médiane</b> (variable numérique ou ordinale) : modalité Med telle que <b>Pr[X ⩾ Med] ⩾ 0,5</b> et <b>Pr[X ⩽ Med] ⩾ 0,5</b> → moitié des individus en dessous, moitié au-dessus.</p>
+<p>Données brutes : on <b>ordonne</b> les valeurs et on prend la <span class="formula">(n+1)/2<sup>e</sup></span> valeur (si n+1 pair… convention : milieu entre les rangs (n+1)/2 et ((n+1)/2)+1 si non entier). Exemple n = 9 → 5<sup>e</sup> valeur.</p>
+<p>Données en classes : on résout <span class="formula">F<sub>X</sub>(Med) = 0,5</span> — par lecture graphique sur le polygone, ou par la formule : prendre la <b>1<sup>re</sup> classe dont la fréquence cumulée dépasse 0,5</b>, de bornes a<sub>i</sub>, a<sub>i+1</sub>, avec F<sub>X</sub>(a<sub>i</sub>) et F<sub>X</sub>(a<sub>i+1</sub>) : <span class="formula">Med ≃ a<sub>i</sub> + <b>(a<sub>i+1</sub>−a<sub>i</sub>) × (0,5 − F<sub>X</sub>(a<sub>i</sub>)) / (F<sub>X</sub>(a<sub>i+1</sub>) − F<sub>X</sub>(a<sub>i</sub>))</b></span>.</p>
+<p><b>Quartiles</b> : même méthode en remplaçant 0,5 par <b>0,25</b> (Q<sub>1</sub>) ou <b>0,75</b> (Q<sub>3</sub>) — attention, la classe considérée change.</p>
+</div>
+
+<h3>5. Moyenne, variance, écart-type</h3>
+<div class="def">
+<p><b>Moyenne</b> : <span class="formula">m(X) = (1/n) Σ x<sub>i</sub></span> (données brutes) ; <span class="formula">m(X) = (1/n) Σ n<sub>i</sub>x<sub>i</sub></span> (regroupées par modalités) ; <span class="formula">m(X) ≈ (1/n) Σ n<sub>i</sub>c<sub>i</sub></span> (en classes, c<sub>i</sub> = <b>milieu</b> de classe = (a<sub>i</sub>+a<sub>i+1</sub>)/2 → approximatif).</p>
+<p><b>Variance</b> : <span class="formula">Var(X) = m(X²) − (m(X))²</span> où m(X²) = moyenne des <b>carrés</b> des modalités (ou des c<sub>i</sub>). <b>Écart-type</b> : <span class="formula">s(X) = √Var(X)</span>. S'exprime dans l'unité de X ; valeur « typique » de l'écart entre deux valeurs.</p>
+<p><b>Écart-type corrigé</b> : <span class="formula">ŝ(X) = √(n/(n−1)) · s(X)</span> → <b>toujours plus grand que s</b> (le plus grand des deux calculs de la calculatrice). Ce cours utilise s (le plus petit).</p>
+</div>
+
+<h2 style="background:var(--c2)">CHAPITRE 2 — Statistique descriptive bivariée</h2>
+
+<h3>1. Cadre : deux variables sur les mêmes individus</h3>
+<div class="def">
+<p><b>Variables appariées</b> : deux variables définies pour <b>les mêmes individus</b> (chaque valeur de l'une associée à une valeur de l'autre). Condition <b>nécessaire</b> pour étudier un lien. Revenu des hommes ≠ revenu des femmes (individus différents) → <b>pas appariées</b> ; revenu du mari et revenu de la femme dans un couple → appariées.</p>
+<p><b>Variable indépendante X</b> : « contrôlable » par l'expérimentateur (dosage, sexe, revenu des parents…). <b>Variable dépendante Y</b> : l'autre. ⚠️ <b>Mise en garde :</b> X « dépendante/en dépendance » ≠ causalité — des causes communes peuvent expliquer le lien.</p>
+<p>Deux questions : <b>y a-t-il un lien ?</b> → coefficients de corrélation. <b>Peut-on prédire Y à partir de X ?</b> → régression linéaire.</p>
+</div>
+
+<h3>2. Nuage de points &amp; corrélation linéaire</h3>
+<p><b>Nuage de points</b> : un point (x<sub>i</sub> ; y<sub>i</sub>) par individu → première vision du lien.</p>
+<div class="def">
+<p><b>Covariance</b> : <span class="formula">Cov(X;Y) = m((X−m(X))(Y−m(Y))) = <b>m(XY) − m(X)·m(Y)</b></span> (2<sup>e</sup> forme, à utiliser pour les calculs ; m(XY) = moyenne des produits x<sub>i</sub>y<sub>i</sub> appariés).</p>
+<p><b>Coefficient de corrélation linéaire</b> : <span class="formula">r(X;Y) = Cov(X;Y) / (s(X)·s(Y))</span> → <b>toujours dans [−1 ; +1]</b>.</p>
+<p><b>Interprétation</b> : |r| proche de 0 = peu de lien linéaire ; <b>|r| &gt; 0,75 = fort lien linéaire</b> (points presque alignés) ; 0,5 &lt; |r| &lt; 0,75 = lien déjà réel mais pas très fort. <b>Signe</b> : r &gt; 0 → Y tend à augmenter quand X augmente ; r &lt; 0 → Y tend à diminuer.</p>
+</div>
+
+<h3>3. Corrélation des rangs de Spearman</h3>
+<div class="def">
+<p><b>Rangs</b> : on classe les individus selon la valeur de X (rang 1 = plus petite) ; en cas d'<b>ex æquo</b>, on attribue à tous la <b>moyenne des rangs</b> concernés (deux valeurs ex æquo aux rangs 7 et 8 → les deux prend le rang 7,5) et on continue au rang suivant (9).</p>
+<p>On refait pareil pour Y, puis : <span class="formula">r<sub>s</sub>(X;Y) ≈ 1 − <b>6 Σ(x′<sub>i</sub> − y′<sub>i</sub>)² / (n(n²−1))</b></span>. Même interprétation que r : dans [−1 ; +1], |·|&gt;0,75 = fort lien.</p>
+<p>Spearman détecte un lien <b>monotone</b> (Y augmente/diminue quand X augmente), pas nécessairement linéaire ; le nuage peut être concentré le long d'une courbe quelconque.</p>
+<p class="center">💡 Les coefficients de corrélation <b>n'ont pas d'unité</b> (modifier l'unité de X ne les change pas ; la moyenne et l'écart-type, si).</p>
+</div>
+
+<h3>4. Régression linéaire — DEUX droites distinctes !</h3>
+<div class="warn">
+<p><b>Propriété clé :</b> prédire Y à partir de X ≠ prédire X à partir de Y → il existe <b>deux droites de régression différentes</b>. « Les gens de 80 ans ont une note ~25 » n'implique pas « les gens de note 25 ont ~80 ans ».</p>
+</div>
+<table>
+<tr><th></th><th>Droite de Y en fonction de X : Y = aX + b</th><th>Droite de X en fonction de Y : X = a′Y + b′</th></tr>
+<tr><td><b>Pente</b></td><td><span class="formula">a = Cov/Var(X) = r × s(Y)/s(X)</span></td><td><span class="formula">a′ = Cov/Var(Y) = r × s(X)/s(Y)</span></td></tr>
+<tr><td><b>Ordonnée à l'origine</b></td><td><span class="formula">b = m(Y) − a·m(X)</span></td><td><span class="formula">b′ = m(X) − a′·m(Y)</span></td></tr>
+<tr><td><b>Sert à</b></td><td>estimer la note d'une personne de 80 ans → y = a·80 + b</td><td>estimer l'âge d'une personne de note 25 → x = a′·25 + b′</td></tr>
+</table>
+<p>Moyenne : <b>le point (m(X) ; m(Y)) appartient aux deux droites</b>, et la droite passe par les moyennes. La régression est d'autant plus pertinente que |r| est proche de 1.</p>
+
+<h3 class="center" style="border:none;margin-top:8px">🎯 <a href="qcm.html" style="font-size:13px;">Prêt·e ? Lance le QCM interactif (15 questions) →</a></h3>
+
+</div>
+</body>
+</html>
