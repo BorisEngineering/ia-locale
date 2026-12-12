@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Câble-Serpent — snake sur carte mère</title>
+<style>
+  :root{
+    --pcb:#072417; --gold:#d4af37; --neon:#38e1ff;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0; min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:12px; padding:16px;
+    background:radial-gradient(1100px 700px at 50% 15%, #0a1510, #040705 70%);
+    color:#cfeee0;
+    font-family:"Courier New", ui-monospace, Menlo, Consolas, monospace;
+    user-select:none;
+  }
+  h1{
+    margin:0; font-size:22px; letter-spacing:6px; color:#eafff5;
+    text-shadow:0 0 14px rgba(56,225,255,.55), 0 0 40px rgba(56,225,255,.25);
+  }
+  h1 .bolt{ color:#fde047; text-shadow:0 0 14px rgba(253,224,71,.6); }
+  #hud{
+    display:flex; flex-wrap:wrap; gap:10px;
+    width:min(92vmin, 576px);
+  }
+  .stat{
+    flex:1; min-width:118px;
+    background:linear-gradient(#0a2417,#071b10);
+    border:1px solid #1d5c39; border-radius:8px;
+    padding:7px 12px;
+    box-shadow:inset 0 0 12px rgba(0,0,0,.45);
+  }
+  .stat .label{ font-size:10px; letter-spacing:2px; color:#7fbf9a; }
+  .stat .value{
+    font-size:22px; font-weight:bold; color:#eafff5; line-height:1.2;
+    text-shadow:0 0 8px rgba(56,225,255,.35);
+  }
+  .fx{
+    display:inline-block; padding:1px 8px; margin:2px 4px 2px 0;
+    border-radius:6px; font-size:12px; font-weight:bold; white-space:nowrap;
+  }
+  .fx.boost{ background:rgba(251,191,36,.14); color:#ffd75e; border:1px solid rgba(251,191,36,.55); text-shadow:0 0 8px rgba(251,191,36,.5); }
+  .fx.slow { background:rgba(96,165,250,.14); color:#9cc7ff; border:1px solid rgba(96,165,250,.55); text-shadow:0 0 8px rgba(96,165,250,.5); }
+  .fx.none { color:#5d8f74; border:1px dashed #2a5c40; font-weight:normal; }
+  #stage{ position:relative; line-height:0; }
+  canvas{
+    display:block;
+    width:min(92vmin, 576px); height:auto; aspect-ratio:1/1;
+    border-radius:10px;
+    border:2px solid #1d5c39;
+    box-shadow:0 0 0 4px #0a2a1a, 0 0 34px rgba(56,225,255,.14), inset 0 0 60px rgba(0,0,0,.5);
+    background:#06180f;
+  }
+  .overlay{
+    position:absolute; inset:0; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(3,10,7,.74); backdrop-filter:blur(2px);
+    line-height:1.5;
+  }
+  .overlay.hidden{ display:none; }
+  .panel{
+    text-align:center; max-width:88%;
+    padding:24px 32px;
+    background:rgba(6,24,15,.94);
+    border:1px solid #2a7a4d; border-radius:12px;
+    box-shadow:0 0 30px rgba(0,0,0,.65), 0 0 22px rgba(56,225,255,.12);
+  }
+  .panel h2{ margin:0 0 10px; font-size:20px; letter-spacing:4px; color:#eafff5; text-shadow:0 0 12px rgba(56,225,255,.5); }
+  .panel p{ margin:7px 0; font-size:13px; color:#bfe8d2; }
+  .panel .big{ font-size:36px; font-weight:bold; color:var(--gold); text-shadow:0 0 16px rgba(212,175,55,.45); margin:10px 0; }
+  .panel .record{ color:#fde047; font-weight:bold; }
+  .panel .cause{ color:#fca5a5; }
+  .panel .legend{ text-align:left; display:inline-block; margin:6px auto; font-size:12.5px; color:#a9dcc0; }
+  .hint{
+    margin-top:16px; font-size:12px; letter-spacing:2px; color:#8fd8ae;
+    animation:blink 1.25s steps(2) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:.25; } }
+  footer{ font-size:12px; color:#6ea88a; letter-spacing:1px; text-align:center; line-height:2; }
+  kbd{
+    background:#0c2b1b; border:1px solid #2a7a4d; border-bottom-width:2px;
+    border-radius:4px; padding:1px 6px; font-family:inherit; color:#d9ffe9;
+  }
+</style>
+</head>
+<body>
+
+<h1><span class="bolt">⚡</span> CÂBLE-SERPENT</h1>
+
+<div id="hud">
+  <div class="stat">
+    <div class="label">SCORE</div>
+    <div class="value" id="ui-score">0</div>
+  </div>
+  <div class="stat">
+    <div class="label">RECORD</div>
+    <div class="value" id="ui-best">0</div>
+  </div>
+  <div class="stat" style="flex:1.7;">
+    <div class="label">BONUS EN COURS</div>
+    <div class="value" id="ui-fx" style="font-size:13px; line-height:2;"><span class="fx none">aucun effet</span></div>
+  </div>
+</div>
+
+<div id="stage">
+  <canvas id="game" width="576" height="576"></canvas>
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <h2 id="ov-title">CÂBLE-SERPENT</h2>
+      <div id="ov-body"></div>
+      <div class="hint" id="ov-hint">ESPACE OU ENTRÉE POUR DÉMARRER</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> ou <kbd>Z</kbd> <kbd>Q</kbd> <kbd>S</kbd> <kbd>D</kbd> diriger
+  &nbsp;·&nbsp; <kbd>Espace</kbd> pause/reprendre &nbsp;·&nbsp; <kbd>Entrée</kbd> rejouer
+</footer>
+
+<script>
+"use strict";
+
+/* ============================ Constantes ============================ */
+const N = 24;                  // grille 24 x 24
+const CELL = 24;               // px logiques par case
+const SIZE = N * CELL;         // 576
+const BASE_TICK = 130;         // ms par pas (vitesse de base)
+const BONUS_LIFE = 6000;       // un bonus reste 6 s sur la carte
+const EFFECT_TIME = 5000;      // effet durable : 5 s
+const RAM_POINTS = 10;         // une barrette = 10 points
+const CAP_EVERY = 50;          // un condensateur grillé tous les 50 points
+const BEST_KEY = "serpent-cable-record";
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+canvas.width = SIZE * DPR;
+canvas.height = SIZE * DPR;
+
+const uiScore = document.getElementById("ui-score");
+const uiBest  = document.getElementById("ui-best");
+const uiFx    = document.getElementById("ui-fx");
+const overlay = document.getElementById("overlay");
+const ovTitle = document.getElementById("ov-title");
+const ovBody  = document.getElementById("ov-body");
+const ovHint  = document.getElementById("ov-hint");
+
+/* ============================ État du jeu ============================ */
+let state = "ready";           // ready | play | pause | over
+let snake = [];
+let dir = { x: 1, y: 0 };
+let queue = [];                // file d'entrées de direction (anti demi-tour)
+let food = null;               // barrette de mémoire
+let bonus = null;              // { x, y, kind:'fan'|'bolt', expire }
+let capacitors = [];           // condensateurs grillés (dangereux, permanents)
+let score = 0;
+let best = 0;
+try { best = parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) { /* stockage indisponible */ }
+let gameTime = 0;              // temps de jeu (fige en pause)
+let acc = 0;                   // accumulateur pour la boucle à pas fixe
+let nextBonusAt = 0;           // horloge du prochain bonus
+let nextCapScore = CAP_EVERY;  // prochain palier de condensateur
+let slowUntil = -1, boostUntil = -1;
+let deathCause = "";
+let newRecord = false;
+let particles = [];
+
+/* ============================ Utilitaires ============================ */
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function rr(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y + r, x, y, r);
+  g.closePath();
+}
+
+function cellFree(x, y) {
+  for (const s of snake) if (s.x === x && s.y === y) return false;
+  if (food && food.x === x && food.y === y) return false;
+  if (bonus && bonus.x === x && bonus.y === y) return false;
+  for (const c of capacitors) if (c.x === x && c.y === y) return false;
+  return true;
+}
+
+function randomFree() {
+  const free = [];
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++)
+      if (cellFree(x, y)) free.push({ x, y });
+  if (!free.length) return null;
+  return free[(Math.random() * free.length) | 0];
+}
+
+/* ============================ Fond de carte mère ============================ */
+/* Dessiné une seule fois sur un canvas hors écran (motifs déterministes). */
+const bg = document.createElement("canvas");
+bg.width = SIZE * DPR; bg.height = SIZE * DPR;
+(function paintBG() {
+  const g = bg.getContext("2d");
+  g.scale(DPR, DPR);
+  const R = mulberry32(0xC0FFEE);
+
+  // fond de PCB
+  const grad = g.createRadialGradient(SIZE / 2, SIZE * 0.45, SIZE * 0.1, SIZE / 2, SIZE / 2, SIZE * 0.8);
+  grad.addColorStop(0, "#0a2f1d");
+  grad.addColorStop(1, "#051710");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, SIZE, SIZE);
+
+  // grain de fibre de verre
+  for (let i = 0; i < 900; i++) {
+    g.fillStyle = "rgba(" + (R() < 0.5 ? "255,255,255" : "0,0,0") + "," + (0.02 + R() * 0.03).toFixed(3) + ")";
+    g.fillRect(R() * SIZE, R() * SIZE, 1.5, 1.5);
+  }
+
+  // pistes de cuivre (polylignes manhattan + pads dorés)
+  g.lineCap = "round"; g.lineJoin = "round";
+  for (let i = 0; i < 46; i++) {
+    let x = ((R() * N) | 0) * CELL + CELL / 2;
+    let y = ((R() * N) | 0) * CELL + CELL / 2;
+    let d = (R() * 4) | 0;                       // 0 haut, 1 droite, 2 bas, 3 gauche
+    g.strokeStyle = "rgba(70,160,105," + (0.10 + R() * 0.12).toFixed(3) + ")";
+    g.lineWidth = R() < 0.3 ? 3 : 1.6;
+    g.beginPath();
+    g.moveTo(x, y);
+    const segs = 3 + ((R() * 6) | 0);
+    for (let s = 0; s < segs; s++) {
+      const len = CELL * (1 + ((R() * 4) | 0));
+      const mx = [0, 1, 0, -1][d], my = [-1, 0, 1, 0][d];
+      x = Math.max(CELL / 2, Math.min(SIZE - CELL / 2, x + mx * len));
+      y = Math.max(CELL / 2, Math.min(SIZE - CELL / 2, y + my * len));
+      g.lineTo(x, y);
+      d = (d + (R() < 0.5 ? 1 : 3)) % 4;         // pivot de 90°
+    }
+    g.stroke();
+    g.fillStyle = "rgba(212,175,55,0.5)";
+    g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill();
+    g.fillStyle = "#051710";
+    g.beginPath(); g.arc(x, y, 1, 0, 7); g.fill();
+  }
+
+  // via (trous métallisés)
+  for (let i = 0; i < 70; i++) {
+    const x = R() * SIZE, y = R() * SIZE;
+    g.strokeStyle = "rgba(212,175,55,0.35)";
+    g.lineWidth = 1.4;
+    g.beginPath(); g.arc(x, y, 2.4, 0, 7); g.stroke();
+    g.fillStyle = "rgba(0,0,0,0.55)";
+    g.beginPath(); g.arc(x, y, 1, 0, 7); g.fill();
+  }
+
+  // puces décoratives (sombres et discrètes pour ne pas les confondre avec les dangers)
+  function chip(cx, cy, w, h, label) {
+    g.save();
+    g.fillStyle = "rgba(8,12,10,0.85)";
+    rr(g, cx, cy, w, h, 4);
+    g.fill();
+    g.strokeStyle = "rgba(140,160,150,0.18)";
+    g.lineWidth = 1;
+    g.stroke();
+    g.fillStyle = "rgba(170,180,175,0.22)";
+    const nx = Math.max(2, Math.floor(w / 7));
+    for (let i = 0; i < nx; i++) {
+      g.fillRect(cx + 3 + i * 7, cy - 2.5, 3, 3);
+      g.fillRect(cx + 3 + i * 7, cy + h - 0.5, 3, 3);
+    }
+    g.fillStyle = "rgba(220,230,225,0.25)";
+    g.beginPath(); g.arc(cx + 6, cy + 6, 1.8, 0, 7); g.fill();
+    g.font = "8px monospace";
+    g.fillStyle = "rgba(220,230,225,0.20)";
+    g.fillText(label, cx + w / 2 - 8, cy + h / 2 + 3);
+    g.restore();
+  }
+  chip(3 * CELL, 4 * CELL, 5 * CELL, 3 * CELL, "U1");
+  chip(16 * CELL, 16 * CELL, 5 * CELL, 4 * CELL, "U2");
+  chip(15 * CELL, 3 * CELL, 6 * CELL, 2 * CELL, "U3");
+  chip(4 * CELL, 17 * CELL, 4 * CELL, 3 * CELL, "U4");
+
+  // légende soie (silkscreen)
+  const labels = ["R12", "C7", "L3", "GND", "VCC", "TP4", "J2", "Q5", "D1", "FB1"];
+  g.font = "9px monospace";
+  for (let i = 0; i < 26; i++) {
+    g.fillStyle = "rgba(230,255,240,0.10)";
+    g.fillText(labels[(R() * labels.length) | 0], R() * (SIZE - 30), R() * (SIZE - 10) + 8);
+  }
+
+  // grille discrette
+  g.strokeStyle = "rgba(255,255,255,0.035)";
+  g.lineWidth = 1;
+  g.beginPath();
+  for (let i = 1; i < N; i++) {
+    g.moveTo(i * CELL + 0.5, 0); g.lineTo(i * CELL + 0.5, SIZE);
+    g.moveTo(0, i * CELL + 0.5); g.lineTo(SIZE, i * CELL + 0.5);
+  }
+  g.stroke();
+})();
+
+/* ============================ Logique du jeu ============================ */
+
+function reset() {
+  snake = [
+    { x: 12, y: 12 }, { x: 11, y: 12 }, { x: 10, y: 12 }, { x: 9, y: 12 }
+  ];
+  dir = { x: 1, y: 0 };
+  queue = [];
+  score = 0;
+  gameTime = 0;
+  acc = 0;
+  capacitors = [];
+  bonus = null;
+  nextCapScore = CAP_EVERY;
+  nextBonusAt = rnd(5000, 9000);
+  slowUntil = -1;
+  boostUntil = -1;
+  deathCause = "";
+  newRecord = false;
+  particles = [];
+  food = randomFree();
+}
+
+function tickInterval() {
+  let iv = BASE_TICK;
+  if (gameTime < boostUntil) iv *= 0.5;   // overclock : vitesse doublée
+  if (gameTime < slowUntil)  iv *= 2;     // ventilateur : câble ralenti
+  return iv;
+}
+
+function queueDirection(nx, ny) {
+  const last = queue.length ? queue[queue.length - 1] : dir;
+  if (nx === -last.x && ny === -last.y) return;  // demi-tour interdit
+  if (nx === last.x && ny === last.y) return;    // déjà dans cette direction
+  if (queue.length < 2) queue.push({ x: nx, y: ny });
+}
+
+function spawnCapacitor() {
+  const c = randomFree();
+  if (!c) return;
+  capacitors.push({ x: c.x, y: c.y });
+  sparks((c.x + 0.5) * CELL, (c.y + 0.5) * CELL, "#ff8c42", 14);
+}
+
+function addScore(pts) {
+  score += pts;
+  while (score >= nextCapScore) {
+    spawnCapacitor();
+    nextCapScore += CAP_EVERY;
+  }
+}
+
+function step() {
+  if (queue.length) dir = queue.shift();
+
+  const head = snake[0];
+  const nx = head.x + dir.x;
+  const ny = head.y + dir.y;
+
+  // bord de la carte
+  if (nx < 0 || nx >= N || ny < 0 || ny >= N) return die("Bord de la carte mère atteint");
+
+  // condensateur grillé
+  for (const c of capacitors) {
+    if (c.x === nx && c.y === ny) return die("Condensateur grillé — court-circuit !");
+  }
+
+  // propre corps (la queue va se libérer : on l'écarte si on ne grandit pas)
+  const limit = snake.length - 1;
+  for (let i = 0; i < limit; i++) {
+    if (snake[i].x === nx && snake[i].y === ny) return die("Câble en court-circuit avec lui-même");
+  }
+
+  const eatsFood = food && food.x === nx && food.y === ny;
+  const eatsBonus = bonus && bonus.x === nx && bonus.y === ny;
+
+  snake.unshift({ x: nx, y: ny });
+  if (!eatsFood) snake.pop();
+
+  if (eatsFood) {
+    const mult = gameTime < boostUntil ? 2 : 1;
+    addScore(RAM_POINTS * mult);
+    sparks((nx + 0.5) * CELL, (ny + 0.5) * CELL, "#7CFC9A", 12);
+    food = randomFree();
+  }
+
+  if (eatsBonus) {
+    const kind = bonus.kind;
+    if (kind === "fan") {
+      slowUntil = gameTime + EFFECT_TIME;
+      sparks((nx + 0.5) * CELL, (ny + 0.5) * CELL, "#9cc7ff", 16);
+    } else {
+      boostUntil = gameTime + EFFECT_TIME;
+      sparks((nx + 0.5) * CELL, (ny + 0.5) * CELL, "#ffd75e", 16);
+    }
+    bonus = null;
+    nextBonusAt = gameTime + rnd(6000, 12000);
+  }
+}
+
+function die(cause) {
+  deathCause = cause;
+  state = "over";
+  const h = snake[0];
+  sparks((h.x + 0.5) * CELL, (h.y + 0.5) * CELL, "#ff5d5d", 26);
+  if (score > best) {
+    best = score;
+    newRecord = true;
+    try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* stockage indisponible */ }
+  }
+  showGameOver();
+}
+
+/* ============================ Particules ============================ */
+function sparks(px, py, color, n) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const v = rnd(0.03, 0.13);
+    particles.push({
+      x: px, y: py,
+      vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+      life: rnd(250, 550), age: 0, color
+    });
+  }
+}
+
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.age += dt;
+    if (p.age >= p.life) { particles.splice(i, 1); continue; }
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vx *= 0.98; p.vy *= 0.98;
+  }
+}
+
+/* ============================ Dessin des éléments ============================ */
+
+function drawFood(t) {
+  if (!food) return;
+  const px = food.x * CELL, py = food.y * CELL;
+  const pulse = 1 + 0.06 * Math.sin(t * 0.006);
+  ctx.save();
+  ctx.translate(px + CELL / 2, py + CELL / 2);
+  ctx.scale(pulse, pulse);
+  ctx.shadowColor = "rgba(90,255,150,0.8)";
+  ctx.shadowBlur = 8;
+  // barrette de mémoire : PCB vert + puces noires + broches dorées
+  ctx.fillStyle = "#0f7a3d";
+  rr(ctx, -10, -5, 20, 10, 1.5); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#101410";
+  ctx.fillRect(-8, -3, 4, 5);
+  ctx.fillRect(-2, -3, 4, 5);
+  ctx.fillRect(4, -3, 4, 5);
+  ctx.fillStyle = "#d4af37";
+  for (let i = -8; i <= 6; i += 3) ctx.fillRect(i, 4, 2, 2);
+  ctx.restore();
+}
+
+function drawFan(t) {
+  if (!bonus || bonus.kind !== "fan") return;
+  const px = bonus.x * CELL + CELL / 2, py = bonus.y * CELL + CELL / 2;
+  const left = bonus.expire - t;
+  ctx.save();
+  ctx.translate(px, py);
+  if (left < 1500) ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t * 0.02));
+  ctx.shadowColor = "rgba(120,180,255,0.9)";
+  ctx.shadowBlur = 10;
+  ctx.fillStyle = "#16324f";
+  ctx.beginPath(); ctx.arc(0, 0, 10, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#7fb4ff";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  // pales tournantes
+  ctx.rotate(t * 0.01);
+  ctx.fillStyle = "#a9d1ff";
+  for (let i = 0; i < 4; i++) {
+    ctx.rotate(Math.PI / 2);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(7, -6, 9, 1);
+    ctx.quadraticCurveTo(5, 3, 0, 0);
+    ctx.fill();
+  }
+  ctx.fillStyle = "#e6f2ff";
+  ctx.beginPath(); ctx.arc(0, 0, 2.4, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+function drawBolt(t) {
+  if (!bonus || bonus.kind !== "bolt") return;
+  const px = bonus.x * CELL + CELL / 2, py = bonus.y * CELL + CELL / 2;
+  const left = bonus.expire - t;
+  ctx.save();
+  ctx.translate(px, py);
+  if (left < 1500) ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t * 0.02));
+  ctx.shadowColor = "rgba(255,215,80,0.95)";
+  ctx.shadowBlur = 12 + 4 * Math.sin(t * 0.012);
+  ctx.fillStyle = "#ffd93b";
+  ctx.beginPath();
+  ctx.moveTo(2, -11);
+  ctx.lineTo(-6, 2);
+  ctx.lineTo(-1, 2);
+  ctx.lineTo(-2, 11);
+  ctx.lineTo(6, -2);
+  ctx.lineTo(1, -2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "#fff6c9";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCapacitors(t) {
+  for (const c of capacitors) {
+    const px = c.x * CELL, py = c.y * CELL;
+    ctx.save();
+    ctx.translate(px + CELL / 2, py + CELL / 2);
+    // halo de danger
+    ctx.shadowColor = "rgba(255,90,40," + (0.5 + 0.3 * Math.sin(t * 0.008)) + ")";
+    ctx.shadowBlur = 9;
+    // corps du condensateur (cylindre grillé)
+    ctx.fillStyle = "#241511";
+    rr(ctx, -7, -9, 14, 18, 3); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#5a3a2a";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    // sommet venté (croix)
+    ctx.strokeStyle = "#8a5a3a";
+    ctx.beginPath();
+    ctx.moveTo(-3, -6); ctx.lineTo(3, -6);
+    ctx.moveTo(0, -9); ctx.lineTo(0, -3);
+    ctx.stroke();
+    // fissure incandescente
+    ctx.strokeStyle = "#ff7b3a";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-5, 2); ctx.lineTo(-1, -1); ctx.lineTo(1, 4); ctx.lineTo(5, 0);
+    ctx.stroke();
+    // souille
+    ctx.fillStyle = "rgba(120,60,20,0.5)";
+    ctx.beginPath(); ctx.ellipse(0, 10, 8, 2.5, 0, 0, 7); ctx.fill();
+    ctx.restore();
+
+    // fumée qui monte
+    ctx.save();
+    for (let i = 0; i < 3; i++) {
+      const ph = ((t * 0.0012 + i * 0.37) % 1);
+      const sy = py + 6 - ph * 16;
+      const sx = px + CELL / 2 + Math.sin((t * 0.004 + i * 2.1)) * 3;
+      ctx.globalAlpha = 0.16 * (1 - ph);
+      ctx.fillStyle = "#b8c4bd";
+      ctx.beginPath(); ctx.arc(sx, sy, 2 + ph * 3, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function drawSnake(t) {
+  if (!snake.length) return;
+  const boosted = gameTime < boostUntil;
+  const slowed = gameTime < slowUntil;
+  const glow = boosted ? "#ffb02e" : (slowed ? "#6fa8ff" : "#38e1ff");
+  const core = boosted ? "#fff3c4" : (slowed ? "#e8f2ff" : "#d9fbff");
+
+  const pts = snake.map(s => ({ x: (s.x + 0.5) * CELL, y: (s.y + 0.5) * CELL }));
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // gaine externe + halo
+  ctx.shadowColor = glow;
+  ctx.shadowBlur = 14;
+  ctx.strokeStyle = glow;
+  ctx.globalAlpha = 0.9;
+  ctx.lineWidth = CELL * 0.62;
+  ctx.beginPath();
+  ctx.moveTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+  for (let i = pts.length - 2; i >= 0; i--) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.stroke();
+
+  // âme conductrice
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = core;
+  ctx.lineWidth = CELL * 0.26;
+  ctx.stroke();
+
+  // nœuds de soudure sur le câble
+  ctx.fillStyle = "rgba(10,25,20,0.85)";
+  for (let i = 1; i < pts.length; i += 2) {
+    ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 2, 0, 7); ctx.fill();
+  }
+
+  // tête : connecteur doré orienté selon la direction
+  const h = pts[0];
+  const hd = snake.length > 1 ? { x: pts[0].x - pts[1].x, y: pts[0].y - pts[1].y } : { x: 1, y: 0 };
+  const hl = Math.hypot(hd.x, hd.y) || 1;
+  const fx = hd.x / hl, fy = hd.y / hl;      // avant
+  const sxv = -fy, syv = fx;                 // latéral
+  ctx.translate(h.x, h.y);
+  ctx.rotate(Math.atan2(fy, fx));
+  ctx.shadowColor = glow;
+  ctx.shadowBlur = 10;
+  ctx.fillStyle = "#0d3b46";
+  rr(ctx, -CELL * 0.42, -CELL * 0.42, CELL * 0.84, CELL * 0.84, 5); ctx.fill();
+  ctx.strokeStyle = glow;
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  // broches dorées
+  ctx.fillStyle = "#d4af37";
+  ctx.fillRect(CELL * 0.18, -CELL * 0.3, CELL * 0.3, CELL * 0.18);
+  ctx.fillRect(CELL * 0.18, CELL * 0.12, CELL * 0.3, CELL * 0.18);
+  // « œil » lumineux
+  ctx.fillStyle = core;
+  ctx.beginPath(); ctx.arc(0, 0, 3 + (boosted ? Math.sin(t * 0.03) : 0), 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+function drawParticles() {
+  for (const p of particles) {
+    const k = 1 - p.age / p.life;
+    ctx.globalAlpha = k;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 1 + 2 * k, 0, 7);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ============================ HUD et écrans ============================ */
+
+let lastFxHtml = "";
+function fmtSec(ms) {
+  return (ms / 1000).toFixed(1).replace(".", ",") + " s";
+}
+
+function updateHUD() {
+  uiScore.textContent = score;
+  uiBest.textContent = Math.max(best, score);
+  let html = "";
+  if (gameTime < boostUntil)
+    html += '<span class="fx boost">⚡ SURCADENCE ×2 · ' + fmtSec(boostUntil - gameTime) + "</span>";
+  if (gameTime < slowUntil)
+    html += '<span class="fx slow">❄ VENTILATEUR · ' + fmtSec(slowUntil - gameTime) + "</span>";
+  if (!html) html = '<span class="fx none">aucun effet</span>';
+  if (html !== lastFxHtml) { uiFx.innerHTML = html; lastFxHtml = html; }
+}
+
+function showOverlay(title, body, hint) {
+  ovTitle.textContent = title;
+  ovBody.innerHTML = body;
+  ovHint.textContent = hint;
+  overlay.classList.remove("hidden");
+}
+
+function hideOverlay() { overlay.classList.add("hidden"); }
+
+const LEGEND =
+  '<p class="legend">' +
+  "▮ <b>Barrette mémoire</b> — +10 points, le câble grandit<br>" +
+  "❄ <b>Ventilateur</b> — câble ralenti 5 s (6 s pour l'attraper)<br>" +
+  "⚡ <b>Overclock</b> — vitesse et points doublés 5 s (6 s)<br>" +
+  "◉ <b>Condensateur grillé</b> — tous les 50 pts, ne pas toucher !<br>" +
+  "Bord ou propre corps = court-circuit. Espace : pause." +
+  "</p>";
+
+function showReady() {
+  showOverlay("CÂBLE-SERPENT",
+    "<p>Guidez le câble lumineux sur la carte mère.</p>" + LEGEND,
+    "ESPACE OU ENTRÉE POUR DÉMARRER");
+}
+
+function showPause() {
+  showOverlay("PAUSE", "<p>Le câble est hors tension.</p>", "ESPACE POUR REPRENDRE");
+}
+
+function showGameOver() {
+  const rec = newRecord ? '<p class="record">★ NOUVEAU RECORD ! ★</p>' : "";
+  showOverlay("CIRCUIT OUVERT",
+    '<p class="cause">' + deathCause + "</p>" +
+    '<div class="big">SCORE : ' + score + "</div>" +
+    rec +
+    "<p>Record : " + best + "</p>",
+    "ENTRÉE POUR REJOUER");
+}
+
+/* ============================ Entrées clavier ============================ */
+
+const DIRS = {
+  arrowup: [0, -1], z: [0, -1], w: [0, -1],
+  arrowdown: [0, 1], s: [0, 1],
+  arrowleft: [-1, 0], q: [-1, 0], a: [-1, 0],
+  arrowright: [1, 0], d: [1, 0]
+};
+
+window.addEventListener("keydown", (e) => {
+  const k = e.key.toLowerCase();
+
+  if (DIRS[k]) {
+    e.preventDefault();
+    if (state === "play") queueDirection(DIRS[k][0], DIRS[k][1]);
+    return;
+  }
+
+  if (k === " ") {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (state === "play") { state = "pause"; showPause(); }
+    else if (state === "pause") { state = "play"; hideOverlay(); }
+    return;
+  }
+
+  if (k === "enter") {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (state === "ready" || state === "over") {
+      reset();
+      state = "play";
+      hideOverlay();
+    }
+    return;
+  }
+});
+
+/* ============================ Boucle principale ============================ */
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(100, now - last);
+  last = now;
+
+  if (state === "play") {
+    gameTime += dt;
+
+    // expiration du bonus sur la carte
+    if (bonus && gameTime >= bonus.expire) {
+      bonus = null;
+      nextBonusAt = gameTime + rnd(6000, 12000);
+    }
+    // apparition d'un bonus (ventilateur ou éclair)
+    if (!bonus && gameTime >= nextBonusAt) {
+      const spot = randomFree();
+      if (spot) {
+        bonus = {
+          x: spot.x, y: spot.y,
+          kind: Math.random() < 0.5 ? "fan" : "bolt",
+          expire: gameTime + BONUS_LIFE
+        };
+      } else {
+        nextBonusAt = gameTime + 2000;   // plus de place : réessayez plus tard
+      }
+    }
+
+    acc += dt;
+    const iv = tickInterval();
+    while (acc >= iv && state === "play") {
+      acc -= iv;
+      step();
+    }
+
+    updateParticles(dt);
+  }
+
+  // rendu
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.drawImage(bg, 0, 0, SIZE, SIZE);
+  drawCapacitors(gameTime);
+  drawFood(gameTime);
+  drawFan(gameTime);
+  drawBolt(gameTime);
+  drawSnake(gameTime);
+  drawParticles();
+  updateHUD();
+
+  requestAnimationFrame(frame);
+}
+
+/* ============================ Démarrage ============================ */
+reset();
+state = "ready";
+showReady();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

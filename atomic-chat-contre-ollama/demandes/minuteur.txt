@@ -1,0 +1,1 @@
+Écris une page HTML avec un minuteur de session de jeu : un compte à rebours de 45 minutes, un bouton Démarrer, un bouton Pause et un son quand le temps est écoulé.

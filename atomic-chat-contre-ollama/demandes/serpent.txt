@@ -1,0 +1,13 @@
+Écris un jeu de serpent complet dans un seul fichier HTML (HTML, CSS et JavaScript dans le même fichier, aucune bibliothèque, aucune image externe).
+
+Le thème : le serpent est un câble lumineux qui avance sur une carte mère vue de dessus, sur une grille de 24 cases sur 24.
+
+Règles demandées :
+1. On dirige le câble avec les flèches du clavier ou avec Z Q S D. Il ne peut pas faire demi-tour sur lui-même.
+2. Une barrette de mémoire apparaît à une case libre au hasard. La manger fait grandir le câble d'une case et rapporte 10 points.
+3. Bonus « ventilateur » : il apparaît de temps en temps, reste 6 secondes puis disparaît. Le manger ralentit le câble pendant 5 secondes.
+4. Bonus « overclock » (un éclair) : il apparaît de temps en temps, reste 6 secondes puis disparaît. Le manger double la vitesse et double les points pendant 5 secondes.
+5. Tous les 50 points, un condensateur grillé apparaît sur une case libre et reste jusqu'à la fin de la partie : le toucher fait perdre.
+6. Toucher un bord ou son propre corps fait perdre.
+7. Le score, le meilleur score (gardé dans le navigateur avec localStorage) et le bonus en cours avec son temps restant sont affichés en permanence.
+8. Espace met en pause et reprend ; Entrée relance une partie après avoir perdu, avec un écran de fin qui montre le score.

@@ -1,0 +1,132 @@
+[2027-03-14 20:41:07.506][INFO ][Core] Kestrel Drift 1.9.0 (build 41877, Halcyon Engine 4.2.3) starting
+[2027-03-14 20:41:07.520][INFO ][Core] Command line: -dx12 -skipintro
+[2027-03-14 20:41:07.818][INFO ][Core] OS: Windows 11 Pro 24H2 (26100.4061), locale fr-FR
+[2027-03-14 20:41:07.889][INFO ][Core] CPU: AMD Ryzen 5 5600X 6-Core Processor (12 threads), 32 GB RAM
+[2027-03-14 20:41:08.284][INFO ][Render] Adapter 0: NVIDIA GeForce RTX 3060 (12288 MB), driver 595.112
+[2027-03-14 20:41:08.300][INFO ][Render] Adapter 1: Microsoft Basic Render Driver (ignored)
+[2027-03-14 20:41:08.653][INFO ][Render] D3D12 device created, feature level 12_2, ReBAR on
+[2027-03-14 20:41:08.929][WARN ][Render] Driver version changed since last run (595.97 -> 595.112): shader cache invalidated, rebuilding
+[2027-03-14 20:41:09.273][INFO ][Render] Display 2560x1440 @ 144 Hz, mode borderless, VRR on
+[2027-03-14 20:41:09.673][INFO ][Render] Preset: High, DLSS Quality, ray-traced reflections off
+[2027-03-14 20:41:09.777][INFO ][Audio] Output device: Speakers (Realtek USB Audio), 48000 Hz, 2 channels
+[2027-03-14 20:41:09.919][INFO ][Input] Controller detected: Xbox Wireless Controller (XInput slot 0)
+[2027-03-14 20:41:10.205][INFO ][Input] Wheel detected: none
+[2027-03-14 20:41:10.324][INFO ][Net] Online services: connected (region eu-west), latency 31 ms
+[2027-03-14 20:41:10.437][INFO ][Patch] Game updated 1.8.4 -> 1.9.0 on 2027-03-14 18:12 (patch notes: new tyre model, turbo rework)
+[2027-03-14 20:41:10.536][INFO ][Mods] Scanning mods folder: 4 packages found
+[2027-03-14 20:41:10.881][INFO ][Mods] Package 'LiveryCollection' v3.0.1 loaded (412 assets)
+[2027-03-14 20:41:11.232][INFO ][Mods] Package 'NightCityLights' v1.2.0 loaded (88 assets)
+[2027-03-14 20:41:11.553][WARN ][Mods] Package 'StreetPack' v1.4.2 disabled: built for game 1.8.x, incompatible with 1.9.0 (turbo rework). Its 236 assets are not loaded
+[2027-03-14 20:41:11.650][INFO ][Mods] Package 'FrenchCommentary' v2.1.0 loaded (1290 assets)
+[2027-03-14 20:41:12.021][INFO ][Mods] 3 of 4 packages active
+[2027-03-14 20:41:12.121][INFO ][Shader] Compiling pipeline batch 1/18 (245 pipelines) in 1761 ms
+[2027-03-14 20:41:12.322][INFO ][Shader] Compiling pipeline batch 2/18 (238 pipelines) in 1759 ms
+[2027-03-14 20:41:12.644][INFO ][Shader] Compiling pipeline batch 3/18 (239 pipelines) in 2056 ms
+[2027-03-14 20:41:12.776][INFO ][Shader] Compiling pipeline batch 4/18 (236 pipelines) in 2066 ms
+[2027-03-14 20:41:13.089][INFO ][Shader] Compiling pipeline batch 5/18 (237 pipelines) in 1729 ms
+[2027-03-14 20:41:13.474][INFO ][Shader] Compiling pipeline batch 6/18 (188 pipelines) in 1904 ms
+[2027-03-14 20:41:13.538][INFO ][Shader] Compiling pipeline batch 7/18 (182 pipelines) in 1300 ms
+[2027-03-14 20:41:13.914][INFO ][Shader] Compiling pipeline batch 8/18 (202 pipelines) in 2157 ms
+[2027-03-14 20:41:14.131][INFO ][Shader] Compiling pipeline batch 9/18 (182 pipelines) in 1486 ms
+[2027-03-14 20:41:14.489][INFO ][Shader] Compiling pipeline batch 10/18 (199 pipelines) in 1104 ms
+[2027-03-14 20:41:14.527][INFO ][Shader] Compiling pipeline batch 11/18 (230 pipelines) in 997 ms
+[2027-03-14 20:41:14.694][INFO ][Shader] Compiling pipeline batch 12/18 (251 pipelines) in 1505 ms
+[2027-03-14 20:41:14.774][INFO ][Shader] Compiling pipeline batch 13/18 (244 pipelines) in 1375 ms
+[2027-03-14 20:41:14.814][INFO ][Shader] Compiling pipeline batch 14/18 (244 pipelines) in 1624 ms
+[2027-03-14 20:41:14.889][INFO ][Shader] Compiling pipeline batch 15/18 (219 pipelines) in 1537 ms
+[2027-03-14 20:41:15.049][INFO ][Shader] Compiling pipeline batch 16/18 (260 pipelines) in 1551 ms
+[2027-03-14 20:41:15.399][INFO ][Shader] Compiling pipeline batch 17/18 (240 pipelines) in 1588 ms
+[2027-03-14 20:41:15.763][INFO ][Shader] Compiling pipeline batch 18/18 (189 pipelines) in 2450 ms
+[2027-03-14 20:41:16.083][INFO ][Shader] Pipeline cache rebuilt: 4021 pipelines, 1.9 GB on disk
+[2027-03-14 20:41:16.278][INFO ][Save] Profile 'Pilote_Kestrel' loaded (play time 61 h 12 min)
+[2027-03-14 20:41:16.333][INFO ][Save] Garage slot 1: 'Civic de base' (stock parts) OK
+[2027-03-14 20:41:16.535][INFO ][Save] Garage slot 2: 'GT86 piste' (14 parts) OK
+[2027-03-14 20:41:16.692][WARN ][Save] Garage slot 3: 'Ma Supra' references part 'sp_turbo_twin' (package StreetPack) which is not loaded; keeping reference, part will resolve on first use
+[2027-03-14 20:41:17.030][INFO ][Save] Garage slot 4: empty
+[2027-03-14 20:41:17.401][INFO ][UI] Main menu ready (load time 48.2 s)
+[2027-03-14 20:41:19.303][INFO ][Race] Loading track 'Docks de Narvik' (weather: clear)
+[2027-03-14 20:41:19.634][INFO ][Stream] Track streaming done: 2521 MB, 5.2 s
+[2027-03-14 20:41:19.864][INFO ][Race] Vehicle 'Civic de base' (slot 1) spawned, all parts resolved
+[2027-03-14 20:41:20.214][INFO ][Race] Race start
+[2027-03-14 20:41:37.897][INFO ][Stream] Streaming sector 17: 282 MB in 163 ms
+[2027-03-14 20:41:57.669][INFO ][Perf] Frame time avg 9.2 ms (139 fps), 1% low 85 fps
+[2027-03-14 20:42:16.052][WARN ][Render] VRAM budget exceeded: 11123 MB used of 11264 MB budget, lowering texture mip bias by 1
+[2027-03-14 20:42:29.957][INFO ][Stream] Streaming sector 93: 234 MB in 524 ms
+[2027-03-14 20:42:45.532][INFO ][Thermal] GPU temperature 80 C (throttle threshold 87 C), fan 74 %
+[2027-03-14 20:43:08.722][INFO ][Thermal] GPU temperature 76 C (throttle threshold 87 C), fan 68 %
+[2027-03-14 20:43:08.993][INFO ][Race] Lap 1/2: 2:00.915
+[2027-03-14 20:43:19.439][WARN ][Thermal] GPU temperature 84 C (throttle threshold 87 C), fan 55 %
+[2027-03-14 20:43:42.960][INFO ][Stream] Streaming sector 75: 209 MB in 412 ms
+[2027-03-14 20:43:59.323][INFO ][Audio] Voice line 'commentary_422' played (FrenchCommentary)
+[2027-03-14 20:44:23.058][INFO ][Stream] Streaming sector 55: 155 MB in 428 ms
+[2027-03-14 20:44:45.689][INFO ][Net] Ghost data uploaded (53 KB)
+[2027-03-14 20:44:45.924][INFO ][Race] Lap 2/2: 1:53.741
+[2027-03-14 20:44:46.275][INFO ][Race] Race finished, position 3/8
+[2027-03-14 20:44:49.848][INFO ][Save] Autosave OK (profile 'Pilote_Kestrel')
+[2027-03-14 20:44:53.190][INFO ][UI] Back to garage
+[2027-03-14 20:44:55.334][INFO ][Race] Loading track 'Quartier Ostrova' (weather: fog)
+[2027-03-14 20:44:55.346][INFO ][Stream] Track streaming done: 2648 MB, 6.9 s
+[2027-03-14 20:44:55.661][INFO ][Race] Vehicle 'GT86 piste' (slot 2) spawned, all parts resolved
+[2027-03-14 20:44:55.732][INFO ][Race] Race start
+[2027-03-14 20:45:13.572][WARN ][Physics] Tyre contact solver substeps raised to 6 for one frame
+[2027-03-14 20:45:28.469][INFO ][Thermal] GPU temperature 81 C (throttle threshold 87 C), fan 66 %
+[2027-03-14 20:45:47.157][INFO ][Shader] Late pipeline compile (36 ms hitch)
+[2027-03-14 20:46:05.139][INFO ][Shader] Late pipeline compile (32 ms hitch)
+[2027-03-14 20:46:20.951][WARN ][Physics] Tyre contact solver substeps raised to 8 for one frame
+[2027-03-14 20:46:33.582][WARN ][Thermal] GPU temperature 82 C (throttle threshold 87 C), fan 55 %
+[2027-03-14 20:46:33.732][INFO ][Race] Lap 1/4: 1:48.279
+[2027-03-14 20:46:45.347][INFO ][Stream] Streaming sector 99: 338 MB in 882 ms
+[2027-03-14 20:47:04.855][INFO ][Stream] Streaming sector 42: 145 MB in 842 ms
+[2027-03-14 20:47:21.955][WARN ][Physics] Tyre contact solver substeps raised to 8 for one frame
+[2027-03-14 20:47:35.431][INFO ][Net] Ghost data uploaded (26 KB)
+[2027-03-14 20:47:35.529][INFO ][Race] Lap 2/4: 1:23.428
+[2027-03-14 20:47:46.023][WARN ][Render] VRAM budget exceeded: 11371 MB used of 11264 MB budget, lowering texture mip bias by 1
+[2027-03-14 20:48:04.160][INFO ][Stream] Streaming sector 70: 279 MB in 558 ms
+[2027-03-14 20:48:16.360][INFO ][Perf] Frame time avg 8.2 ms (130 fps), 1% low 94 fps
+[2027-03-14 20:48:32.043][INFO ][Shader] Late pipeline compile (4 ms hitch)
+[2027-03-14 20:48:32.119][INFO ][Race] Lap 3/4: 2:57.667
+[2027-03-14 20:48:40.637][WARN ][Thermal] GPU temperature 83 C (throttle threshold 87 C), fan 69 %
+[2027-03-14 20:48:56.362][INFO ][Perf] Frame time avg 8.4 ms (118 fps), 1% low 83 fps
+[2027-03-14 20:49:07.186][INFO ][Perf] Frame time avg 9.0 ms (134 fps), 1% low 74 fps
+[2027-03-14 20:49:07.383][INFO ][Race] Lap 4/4: 2:28.933
+[2027-03-14 20:49:07.615][INFO ][Race] Race finished, position 6/8
+[2027-03-14 20:49:10.175][INFO ][Save] Autosave OK (profile 'Pilote_Kestrel')
+[2027-03-14 20:49:13.029][INFO ][UI] Back to garage
+[2027-03-14 20:49:20.230][WARN ][Audio] Default output device changed: Headset (Arctis Nova 7) 48000 Hz; audio graph rebuilt, 120 ms dropout
+[2027-03-14 20:49:22.594][INFO ][Race] Loading track 'Quartier Ostrova' (weather: fog)
+[2027-03-14 20:49:22.703][INFO ][Stream] Track streaming done: 3062 MB, 9.7 s
+[2027-03-14 20:49:23.078][INFO ][Race] Vehicle 'GT86 piste' (slot 2) spawned, all parts resolved
+[2027-03-14 20:49:23.193][INFO ][Race] Race start
+[2027-03-14 20:49:33.973][INFO ][Stream] Streaming sector 98: 152 MB in 356 ms
+[2027-03-14 20:49:44.555][WARN ][Render] VRAM budget exceeded: 11228 MB used of 11264 MB budget, lowering texture mip bias by 1
+[2027-03-14 20:50:08.801][INFO ][Audio] Voice line 'commentary_346' played (FrenchCommentary)
+[2027-03-14 20:50:20.918][INFO ][Perf] Frame time avg 8.5 ms (109 fps), 1% low 91 fps
+[2027-03-14 20:50:33.793][INFO ][Stream] Streaming sector 64: 153 MB in 709 ms
+[2027-03-14 20:50:55.566][INFO ][Perf] Frame time avg 8.8 ms (127 fps), 1% low 94 fps
+[2027-03-14 20:50:55.701][INFO ][Race] Lap 1/2: 2:49.231
+[2027-03-14 20:51:10.131][WARN ][Render] VRAM budget exceeded: 11255 MB used of 11264 MB budget, lowering texture mip bias by 1
+[2027-03-14 20:51:31.291][INFO ][Audio] Voice line 'commentary_198' played (FrenchCommentary)
+[2027-03-14 20:51:50.458][INFO ][Perf] Frame time avg 9.7 ms (116 fps), 1% low 89 fps
+[2027-03-14 20:52:03.665][INFO ][Stream] Streaming sector 98: 311 MB in 798 ms
+[2027-03-14 20:52:26.166][INFO ][Stream] Streaming sector 73: 168 MB in 585 ms
+[2027-03-14 20:52:50.085][WARN ][Physics] Tyre contact solver substeps raised to 8 for one frame
+[2027-03-14 20:52:50.348][INFO ][Race] Lap 2/2: 1:56.531
+[2027-03-14 20:52:50.728][INFO ][Race] Race finished, position 2/8
+[2027-03-14 20:52:53.407][INFO ][Save] Autosave OK (profile 'Pilote_Kestrel')
+[2027-03-14 20:52:57.532][INFO ][UI] Back to garage
+[2027-03-14 20:53:14.362][INFO ][UI] Garage: player selected slot 3 'Ma Supra'
+[2027-03-14 20:53:16.787][INFO ][Race] Loading track 'Col du Sénac' (weather: night clear)
+[2027-03-14 20:53:17.039][INFO ][Stream] Track streaming done: 3312 MB, 5.8 s
+[2027-03-14 20:53:17.366][INFO ][Thermal] GPU temperature 81 C (throttle threshold 87 C), fan 71 %
+[2027-03-14 20:53:17.392][INFO ][Race] Vehicle 'Ma Supra' (slot 3) spawned
+[2027-03-14 20:53:17.702][INFO ][Race] Race start
+[2027-03-14 20:53:18.546][INFO ][Physics] Throttle input 1.00, gear 1, boost request on
+[2027-03-14 20:53:18.717][ERROR][Core] Unhandled exception: EXCEPTION_ACCESS_VIOLATION reading address 0x0000000000000048
+[2027-03-14 20:53:18.717][ERROR][Core] Thread: PhysicsWorker #2
+[2027-03-14 20:53:18.718][ERROR][Core]   #0 Kestrel.exe!TurboComponent::ApplyBoost(float) +0x2c
+[2027-03-14 20:53:18.718][ERROR][Core]   #1 Kestrel.exe!VehiclePhysics::UpdateEngine(VehicleState&) +0x1b7
+[2027-03-14 20:53:18.719][ERROR][Core]   #2 Kestrel.exe!VehiclePhysics::Step(float) +0x95
+[2027-03-14 20:53:18.719][ERROR][Core]   #3 Kestrel.exe!PhysicsWorker::Run() +0x61
+[2027-03-14 20:53:18.719][ERROR][Core]   #4 ntdll.dll!RtlUserThreadStart +0x21
+[2027-03-14 20:53:18.720][ERROR][Core] Last render frame OK (8.4 ms), GPU device not removed, VRAM 10912 MB of 11264 MB budget
+[2027-03-14 20:53:18.722][ERROR][Core] Crash dump written: crashes/kestrel_2027-03-14.dmp (412 MB). Game will now exit

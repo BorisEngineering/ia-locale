@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Câble Lumineux — Serpent sur carte mère</title>
+<style>
+  :root { --neon:#28f7ff; --gold:#ffd23d; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:#060a08 radial-gradient(circle at 50% 30%, #0c1710 0%, #060a08 70%);
+    color:#cfe; font-family:"Courier New", monospace;
+    display:flex; flex-direction:column; align-items:center;
+    min-height:100vh; padding:14px; user-select:none;
+  }
+  h1 {
+    font-size:20px; letter-spacing:3px; color:var(--neon);
+    text-shadow:0 0 8px var(--neon); margin-bottom:10px;
+  }
+  #hud {
+    width:576px; max-width:100%; display:flex; justify-content:space-between;
+    gap:8px; margin-bottom:10px; font-size:14px;
+  }
+  .box {
+    flex:1; background:#0a1410; border:1px solid #1e4034; border-radius:6px;
+    padding:6px 10px; text-align:center; box-shadow:inset 0 0 12px #000;
+  }
+  .box .lbl { font-size:10px; letter-spacing:2px; color:#5f9; opacity:.7; }
+  .box .val { font-size:18px; color:var(--neon); text-shadow:0 0 6px var(--neon); }
+  #bonus .val { font-size:13px; line-height:22px; }
+  #bonus.oc .val { color:var(--gold); text-shadow:0 0 6px var(--gold); }
+  #wrap { position:relative; }
+  canvas {
+    display:block; border:2px solid #1e4034; border-radius:6px;
+    box-shadow:0 0 24px #0f04, inset 0 0 40px #000; background:#07130c;
+  }
+  .overlay {
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:14px; text-align:center;
+    background:#02060499; backdrop-filter:blur(2px); border-radius:6px;
+  }
+  .overlay h2 { font-size:26px; letter-spacing:4px; color:var(--neon); text-shadow:0 0 12px var(--neon); }
+  .overlay p { font-size:14px; color:#9dc; }
+  .overlay .big { font-size:40px; color:var(--gold); text-shadow:0 0 14px var(--gold); }
+  .overlay .key { border:1px solid #4a7; border-radius:4px; padding:2px 8px; color:#cfe; }
+  .hidden { display:none !important; }
+  #legend { width:576px; max-width:100%; margin-top:10px; font-size:11px; color:#7a9; display:flex; flex-wrap:wrap; gap:4px 14px; }
+</style>
+</head>
+<body>
+<h1>⚡ CÂBLE LUMINEUX ⚡</h1>
+<div id="hud">
+  <div class="box"><div class="lbl">SCORE</div><div class="val" id="score">0</div></div>
+  <div class="box"><div class="lbl">MEILLEUR</div><div class="val" id="best">0</div></div>
+  <div class="box" id="bonus"><div class="lbl">BONUS EN COURS</div><div class="val" id="bonusTxt">—</div></div>
+</div>
+<div id="wrap">
+  <canvas id="c" width="576" height="576"></canvas>
+  <div class="overlay" id="ovStart">
+    <h2>CARTE MÈRE v1.0</h2>
+    <p>Dirigez le câble lumineux et avalez les barrettes de mémoire.</p>
+    <p><span class="key">↑↓←→</span> ou <span class="key">Z Q S D</span> pour conduire · <span class="key">Espace</span> pause</p>
+    <p>Appuyez sur une flèche pour démarrer</p>
+  </div>
+  <div class="overlay hidden" id="ovPause">
+    <h2>PAUSE</h2>
+    <p><span class="key">Espace</span> pour reprendre</p>
+  </div>
+  <div class="overlay hidden" id="ovOver">
+    <h2>CIRCUIT BRUYÉ</h2>
+    <p>Score final</p>
+    <div class="big" id="finalScore">0</div>
+    <p id="newBest" class="hidden">★ NOUVEAU RECORD ★</p>
+    <p><span class="key">Entrée</span> pour relancer une partie</p>
+  </div>
+</div>
+<div id="legend">
+  <span>▤ barrette : +10 pts</span>
+  <span>🌀 ventilateur : ralenti 5 s</span>
+  <span>⚡ overclock : vitesse ×2 &amp; points ×2, 5 s</span>
+  <span>⛔ condensateur grillé : mort ! (tous les 50 pts)</span>
+</div>
+<script>
+"use strict";
+/* ===== Constantes ===== */
+const N = 24, CELL = 24, W = N * CELL;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const ovStart = $('ovStart'), ovPause = $('ovPause'), ovOver = $('ovOver');
+
+/* Fond de carte mère pré-dessiné (traces + pastilles), déterministe */
+const bg = document.createElement('canvas'); bg.width = bg.height = W;
+(function paintBoard(){
+  const b = bg.getContext('2d');
+  b.fillStyle = '#07130c'; b.fillRect(0,0,W,W);
+  let seed = 1337;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  b.lineWidth = 2; b.strokeStyle = '#0e2c1c';
+  for (let i = 0; i < 46; i++) {
+    let x = Math.floor(rnd()*N)*CELL + CELL/2, y = Math.floor(rnd()*N)*CELL + CELL/2;
+    b.beginPath(); b.moveTo(x,y);
+    for (let s = 0; s < 3; s++) {
+      if (rnd() < .5) x += (rnd()<.5?-1:1) * CELL * (1+Math.floor(rnd()*3));
+      else            y += (rnd()<.5?-1:1) * CELL * (1+Math.floor(rnd()*3));
+      x = Math.max(CELL/2, Math.min(W-CELL/2, x));
+      y = Math.max(CELL/2, Math.min(W-CELL/2, y));
+      b.lineTo(x,y);
+    }
+    b.stroke();
+    b.fillStyle = '#123a24';
+    b.beginPath(); b.arc(x,y,3,0,7); b.fill();
+  }
+  /* grille de pistes fine */
+  b.strokeStyle = '#0b2015'; b.lineWidth = 1;
+  for (let i = 1; i < N; i++) {
+    b.beginPath(); b.moveTo(i*CELL,0); b.lineTo(i*CELL,W); b.stroke();
+    b.beginPath(); b.moveTo(0,i*CELL); b.lineTo(W,i*CELL); b.stroke();
+  }
+})();
+
+/* ===== État ===== */
+const BEST_KEY = 'serpent_cable_best';
+let snake, dir, nextDir, food, bonus, capacitors, score, best;
+let state; // 'start' | 'play' | 'pause' | 'over'
+let acc, lastT, nextBonusAt, nextCapScore, gameClock, newRecord;
+let fanUntil, ocUntil; // fins des effets (ms, horloge de jeu)
+
+best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0;
+$('best').textContent = best;
+
+function freeCell() {
+  for (let tries = 0; tries < 500; tries++) {
+    const x = Math.floor(Math.random()*N), y = Math.floor(Math.random()*N);
+    if (snake.some(s => s.x===x && s.y===y)) continue;
+    if (food && food.x===x && food.y===y) continue;
+    if (bonus && bonus.x===x && bonus.y===y) continue;
+    if (capacitors.some(c => c.x===x && c.y===y)) continue;
+    return {x, y};
+  }
+  return null;
+}
+
+function reset() {
+  snake = [{x:8,y:12},{x:7,y:12},{x:6,y:12}];
+  dir = {x:1,y:0}; nextDir = dir;
+  capacitors = []; score = 0; acc = 0;
+  fanUntil = 0; ocUntil = 0; bonus = null;
+  nextCapScore = 50;
+  newRecord = false;
+  food = freeCell();
+  nextBonusAt = 4000 + Math.random()*6000; // premier bonus vers 4–10 s
+  gameClock = 0;
+  updateHUD();
+}
+
+function spawnBonus() {
+  const cell = freeCell();
+  if (!cell) return;
+  bonus = { x:cell.x, y:cell.y, kind: Math.random()<.5 ? 'fan' : 'oc',
+            expires: gameClock + 6000 };
+}
+
+/* ===== Entrées clavier ===== */
+const DIRS = {
+  ArrowUp:{x:0,y:-1}, ArrowDown:{x:0,y:1}, ArrowLeft:{x:-1,y:0}, ArrowRight:{x:1,y:0},
+  z:{x:0,y:-1}, w:{x:0,y:-1}, s:{x:0,y:1}, q:{x:-1,y:0}, a:{x:-1,y:0}, d:{x:1,y:0}
+};
+document.addEventListener('keydown', e => {
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if ([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+
+  if (e.key === ' ') {                       // pause / reprise
+    if (state === 'play') { state = 'pause'; ovPause.classList.remove('hidden'); }
+    else if (state === 'pause') { state = 'play'; ovPause.classList.add('hidden'); lastT = performance.now(); }
+    return;
+  }
+  if (e.key === 'Enter') {                   // relancer après défaite
+    if (state === 'over') { ovOver.classList.add('hidden'); reset(); state = 'play'; lastT = performance.now(); }
+    return;
+  }
+  const d = DIRS[k];
+  if (!d) return;
+  if (state === 'start') { state = 'play'; ovStart.classList.add('hidden'); lastT = performance.now(); }
+  if (state !== 'play') return;
+  if (d.x === -dir.x && d.y === -dir.y) return; // pas de demi-tour
+  nextDir = d;
+});
+
+/* ===== Logique de jeu ===== */
+function speedMs() {
+  let ms = 140;
+  if (gameClock < fanUntil) ms *= 1.8;   // ralenti
+  if (gameClock < ocUntil)  ms *= 0.5;   // overclock : double vitesse
+  return ms;
+}
+
+function step() {
+  dir = nextDir;
+  const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+  // bord ou corps → mort (la queue va bouger, sauf si on vient de grandir)
+  const hitsWall = head.x < 0 || head.y < 0 || head.x >= N || head.y >= N;
+  const willGrow = food && head.x === food.x && head.y === food.y;
+  const body = willGrow ? snake : snake.slice(0, -1);
+  if (hitsWall || body.some(s => s.x===head.x && s.y===head.y)) return gameOver();
+  if (capacitors.some(c => c.x===head.x && c.y===head.y)) return gameOver();
+
+  snake.unshift(head);
+
+  // attraper un bonus (ventilateur ou overclock)
+  if (bonus && head.x === bonus.x && head.y === bonus.y) {
+    if (bonus.kind === 'fan') fanUntil = gameClock + 5000;
+    else                      ocUntil  = gameClock + 5000;
+    bonus = null;
+    updateHUD();
+  }
+
+  if (willGrow) {
+    score += gameClock < ocUntil ? 20 : 10;
+    if (score > best) { best = score; newRecord = true; localStorage.setItem(BEST_KEY, best); $('best').textContent = best; }
+    food = freeCell();
+    // condensateurs grillés tous les 50 points
+    while (score >= nextCapScore) {
+      const c = freeCell();
+      if (c) capacitors.push(c);
+      nextCapScore += 50;
+    }
+    updateHUD();
+  }
+  if (!willGrow) snake.pop();
+
+  // bonus programmé
+  if (!bonus && gameClock >= nextBonusAt) {
+    spawnBonus();
+    nextBonusAt = gameClock + 7000 + Math.random()*8000;
+  }
+  if (bonus && gameClock >= bonus.expires) bonus = null;
+}
+
+function gameOver() {
+  state = 'over';
+  $('finalScore').textContent = score;
+  $('newBest').classList.toggle('hidden', !newRecord);
+  ovOver.classList.remove('hidden');
+}
+
+function updateHUD() {
+  $('score').textContent = score;
+  const parts = [];
+  if (gameClock < fanUntil) parts.push('🌀 ventilateur ' + ((fanUntil - gameClock)/1000).toFixed(1) + ' s');
+  if (gameClock < ocUntil)  parts.push('⚡ overclock ' + ((ocUntil - gameClock)/1000).toFixed(1) + ' s');
+  $('bonusTxt').textContent = parts.length ? parts.join(' · ') : '—';
+  $('bonus').classList.toggle('oc', gameClock < ocUntil);
+}
+/* ===== Rendu ===== */
+const cx = x => x*CELL + CELL/2;
+
+function drawFood(f) { // barrette de mémoire
+  const px = f.x*CELL, py = f.y*CELL;
+  ctx.fillStyle = '#1c7a34';
+  ctx.fillRect(px+3, py+6, CELL-6, CELL-12);
+  ctx.fillStyle = '#0d3d1c';                       // puces
+  ctx.fillRect(px+5, py+8, 5, 5); ctx.fillRect(px+12, py+8, 5, 5);
+  ctx.fillRect(px+5, py+14, 5, 3); ctx.fillRect(px+12, py+14, 5, 3);
+  ctx.fillStyle = '#d9b23a';                       // broches dorées
+  for (let i = 0; i < 5; i++) ctx.fillRect(px+4+i*3.4, py+CELL-6, 2, 3);
+}
+
+function drawBonus(b) {
+  const x = cx(b.x), y = cx(b.y);
+  if (b.kind === 'fan') {                          // ventilateur qui tourne
+    ctx.save(); ctx.translate(x, y); ctx.rotate(gameClock/120);
+    ctx.strokeStyle = '#8fd8ff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 9, 0, 7); ctx.stroke();
+    for (let i = 0; i < 4; i++) {
+      ctx.rotate(Math.PI/2);
+      ctx.beginPath(); ctx.moveTo(0,0);
+      ctx.quadraticCurveTo(6, -2, 8, 3); ctx.stroke();
+    }
+    ctx.restore();
+  } else {                                         // éclair overclock
+    ctx.fillStyle = '#ffd23d';
+    ctx.beginPath();
+    ctx.moveTo(x+2, y-10); ctx.lineTo(x-6, y+2); ctx.lineTo(x-1, y+2);
+    ctx.lineTo(x-2, y+10); ctx.lineTo(x+6, y-2); ctx.lineTo(x+1, y-2);
+    ctx.closePath(); ctx.fill();
+  }
+}
+
+function drawCapacitor(c) { // condensateur grillé
+  const px = c.x*CELL, py = c.y*CELL;
+  ctx.fillStyle = '#3a3f44';
+  ctx.fillRect(px+5, py+4, CELL-10, CELL-8);
+  ctx.fillStyle = '#565c63'; ctx.fillRect(px+5, py+4, CELL-10, 4);
+  ctx.strokeStyle = '#c96a1e'; ctx.lineWidth = 1.5;   // fissure / fuite brûlée
+  ctx.beginPath();
+  ctx.moveTo(px+8, py+12); ctx.lineTo(px+12, py+16); ctx.lineTo(px+10, py+20);
+  ctx.moveTo(px+15, py+10); ctx.lineTo(px+17, py+17);
+  ctx.stroke();
+  if (Math.floor(gameClock/150) % 2) {                 // étincelle
+    ctx.fillStyle = '#ff9d3d';
+    ctx.fillRect(px+14, py+6, 3, 3);
+  }
+}
+
+function drawSnake() {
+  const oc = gameClock < ocUntil;
+  ctx.save();
+  ctx.shadowColor = oc ? '#ffd23d' : '#28f7ff';
+  ctx.shadowBlur = 12;
+  ctx.strokeStyle = oc ? '#ffdf7a' : '#7ffcff';
+  ctx.lineWidth = CELL*0.62; ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx(snake[0].x), cx(snake[0].y));
+  for (let i = 1; i < snake.length; i++) ctx.lineTo(cx(snake[i].x), cx(snake[i].y));
+  ctx.stroke();
+  // tête : connecteur lumineux
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(cx(snake[0].x), cx(snake[0].y), CELL*0.26, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+function draw() {
+  ctx.drawImage(bg, 0, 0);
+  if (food) drawFood(food);
+  capacitors.forEach(drawCapacitor);
+  if (bonus) drawBonus(bonus);
+  drawSnake();
+}
+
+/* ===== Boucle ===== */
+function frame(ts) {
+  if (lastT === undefined) lastT = ts;
+  const dt = Math.min(ts - lastT, 100);
+  lastT = ts;
+
+  if (state === 'play') {
+    gameClock += dt;
+    acc += dt;
+    const ms = speedMs();
+    while (acc >= ms && state === 'play') { acc -= ms; step(); }
+    updateHUD();
+  }
+  draw();
+  requestAnimationFrame(frame);
+}
+
+reset();
+state = 'start';
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

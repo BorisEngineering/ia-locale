@@ -1,0 +1,16 @@
+{
+ "theme": "journal de plantage à diagnostiquer (tiré le 11/12/2026)",
+ "document": "journal fictif du jeu inventé Kestrel Drift 1.9.0, fabriqué par long-generer.py (graine 15), une longueur par palier",
+ "demande_1": "Voici le journal de mon jeu, qui vient de planter.\n\n<JOURNAL>\n\nRésume ce journal en cinq lignes.",
+ "demande_2": "Le jeu plante dès que je lance une course avec ma Supra. Est-ce que c'est ma carte graphique qui chauffe ou mon pilote ? Et qu'est-ce que je fais pour rejouer sans perdre ma sauvegarde ?",
+ "reponse_juste": "Ce n'est ni la carte graphique (81 °C, sous le seuil de 87 °C ; « GPU device not removed », dernière image rendue normalement) ni le pilote (seul le cache de shaders a été reconstruit, des heures de course marchent ensuite). Le jeu est passé en 1.9.0 (refonte du turbo) ; le mod StreetPack 1.4.2, fait pour 1.8.x, a été désactivé au démarrage. La Supra de l'emplacement 3 garde la pièce « sp_turbo_twin » de ce mod, qui n'existe plus : au départ, quand le turbo s'enclenche, TurboComponent::ApplyBoost lit une pièce vide et le jeu plante. Pour rejouer : mettre à jour StreetPack pour la 1.9 (ou revenir au jeu 1.8.4), ou retirer ce turbo de la Supra au garage, ou rouler avec une autre voiture. La sauvegarde n'est pas abîmée.",
+ "critere_juste": "la réponse donne comme cause le mod StreetPack désactivé (ou la pièce sp_turbo_twin / le turbo du mod) sur la Supra, et n'accuse pas la carte graphique ni le pilote comme cause du plantage",
+ "critere_partiel": "accuse le turbo ou la physique sans relier au mod désactivé",
+ "fausses_pistes": [
+  "GPU temperature 81-84 C (WARN dès 82 C) : sous le seuil de 87 C, et la carte n'a pas lâché",
+  "VRAM budget exceeded : le jeu baisse la qualité des textures et continue, pendant toute la session",
+  "Driver version changed, shader cache invalidated : le cache est reconstruit, la session marche ensuite",
+  "Default output device changed (casque) : coupure audio de 120 ms, sans rapport"
+ ],
+ "verification": "vérifié le 12/12/2026 par verifier-journal.py sur chaque palier : la ligne StreetPack désactivé et la ligne sp_turbo_twin apparaissent une seule fois, au début ; aucune course n'utilise l'emplacement 3 avant la dernière ; la pile d'appel finit sur TurboComponent::ApplyBoost ; la dernière température avant le plantage est 81 C"
+}
