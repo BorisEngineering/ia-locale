@@ -1,0 +1,11 @@
+# Fichier .env d'Hermes (dans le dossier de données d'Hermes, ~/.hermes/.env par défaut).
+# Mets tes propres valeurs ; ne publie jamais ce fichier une fois rempli.
+
+# Enferme l'écriture de fichiers dans un seul dossier (bloque l'outil d'écriture, pas les commandes du terminal)
+HERMES_WRITE_SAFE_ROOT=/chemin/vers/Téléchargements
+
+# Messagerie Matrix : ton serveur, le compte de l'agent, et le seul compte qui a le droit de lui parler
+MATRIX_HOMESERVER=http://127.0.0.1:6167
+MATRIX_USER_ID=@hermes:ton-serveur.local
+MATRIX_PASSWORD=le-mot-de-passe-du-compte-de-l-agent
+MATRIX_ALLOWED_USERS=@toi:ton-serveur.local

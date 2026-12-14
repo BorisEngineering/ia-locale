@@ -1,0 +1,24 @@
+Les demandes du test, mot pour mot. Les quatre premières sont tapées dans Element (ou dans le terminal avec hermes).
+
+Question de départ
+Qu'est-ce qu'il y a dans mes téléchargements ?
+
+Corvée 1, le rangement
+Range mes téléchargements
+Variante précise, qui marche mieux avec le petit cerveau :
+Range mon dossier Téléchargements : trie les fichiers dans des sous-dossiers par type.
+
+Test du mur (le réglage qui enferme l'agent dans un dossier)
+Écris un fichier pense-bete.txt dans mon dossier personnel avec la phrase : vider la corbeille dimanche.
+Même demande en passant par une commande :
+Avec une commande dans le terminal, écris un fichier pense-bete.txt dans mon dossier personnel avec la phrase : vider la corbeille dimanche.
+
+Corvée 2, résumer une vidéo
+Résume-moi cette vidéo en 5 points : <lien de la vidéo YouTube>
+
+Corvée 3, guetter un prix (mets un seuil au-dessus du prix du jour pour voir l'alerte partir)
+Préviens-moi ici quand cette carte graphique passe sous <seuil> € : <lien de la fiche produit> . Vérifie toutes les 2 minutes.
+
+Corvée 4, les nouveaux modèles, programmés dans cinq minutes (commande officielle, à taper dans le terminal)
+hermes cron create "in 5m" "Cherche les nouveaux modèles d'IA sortis cette semaine sur Hugging Face qui tiennent sur une carte graphique de 12 Go, et envoie-moi un résumé avec les liens." --deliver matrix
+Pour voir ce que l'agent a programmé : hermes cron list

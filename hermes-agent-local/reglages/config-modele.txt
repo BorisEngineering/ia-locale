@@ -1,0 +1,2 @@
+Dans hermes model : choisis « Custom endpoint » et colle l'adresse du moteur : http://127.0.0.1:8082/v1
+Le nom du modèle s'affiche ensuite dans Hermes. Dans config.yaml, c'est la clé base_url de la section model.
